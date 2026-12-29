@@ -33,9 +33,9 @@ function showMain(it){
   document.querySelectorAll('.chord').forEach(e=>e.classList.toggle('on',e.dataset.c===it.chord))}
 function show(it){showMain(it);pvShow(it);tvShow(it)}
 function playLabels(){const on=P.playing,lbl=on?'Pause':P.paused?'Resume':'Play';
-  $('#playBtn').textContent=on?'❚❚':'▶';$('#playBtn').setAttribute('aria-label',lbl);
-  const pv=$('#pvPlay');if(pv){pv.textContent=on?'❚❚':'▶';pv.setAttribute('aria-label',lbl)}
-  const tv=$('#tvPlay');if(tv)tv.textContent=on?'❚❚ Pause':P.paused?'▶ Resume':'▶ Play'}
+  $('#playBtn').innerHTML=on?IC.pause:IC.play;$('#playBtn').setAttribute('aria-label',lbl);
+  const pv=$('#pvPlay');if(pv){pv.innerHTML=on?IC.pause:IC.play;pv.setAttribute('aria-label',lbl)}
+  const tv=$('#tvPlay');if(tv)tv.innerHTML=on?IC.pause+'Pause':IC.play+(P.paused?'Resume':'Play')}
 function start(fromBi){const c=ac();if(c.state==='suspended')c.resume();flatten();P.offset=Math.min(fromBi||0,P.flat.length-1);
   if(!P.offset&&!P.paused)coachReset();P.paused=false;CO.expected=[];
   P.queue=[];P.step=0;P.next=c.currentTime+.08;P.playing=true;

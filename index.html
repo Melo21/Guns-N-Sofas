@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guns N' Sofas</title>
 <meta name="description" content="Guns N' Sofas: couch guitar practice. Songs by level, a play-along with real guitar sound, a TV chord highway, a tuner, and practice drills.">
-<meta name="theme-color" content="#2F6B5A">
+<meta name="theme-color" content="#17130F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Guns N' Sofas">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Archivo:wdth,wght@62..125,400..800&family=Yellowtail&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -28,15 +28,15 @@
 <div class="player" id="player" hidden>
   <div class="player-in">
     <div class="prow">
-      <button class="restart" id="restartBtn" aria-label="Restart from the beginning" title="Restart">⏮</button>
-      <button class="play" id="playBtn" aria-label="Play">▶</button>
+      <button class="restart" id="restartBtn" aria-label="Restart from the beginning" title="Restart"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5.8v12.4a.7.7 0 0 1-1.1.6L9.4 12.6a.7.7 0 0 1 0-1.2l8.5-6.2a.7.7 0 0 1 1.1.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="play" id="playBtn" aria-label="Play"><i data-ic="play"></i></button>
       <div class="now"><span class="c" id="nowC">G</span><span class="n" id="nextC">next: Em</span></div>
       <div class="bpm">
         <button id="bpmDown" aria-label="Slower">−</button>
         <output id="bpmOut">80</output>
         <button id="bpmUp" aria-label="Faster">+</button>
       </div>
-      <button class="pvopen" id="pvOpenBtn" aria-label="Open big play view">⤢</button>
+      <button class="pvopen" id="pvOpenBtn" aria-label="Open big play view"><i data-ic="expand"></i></button>
     </div>
     <div class="strum" id="strumRow"></div>
     <div class="toggles">
@@ -44,28 +44,28 @@
       <label><input type="checkbox" id="optClick" checked> Click</label>
       <span id="loopLabel">Looping: whole song</span>
     </div>
-    <div class="coachrow"><button class="chip" data-speedup aria-pressed="false">⏫ Speed up</button><button class="chip" data-listen aria-pressed="false">🎤 Listen</button><span class="coach" id="coachStatus" aria-live="polite"></span></div>
+    <div class="coachrow"><button class="chip" data-speedup aria-pressed="false"><i data-ic="speed"></i>Speed up</button><button class="chip" data-listen aria-pressed="false"><i data-ic="mic"></i>Listen</button><span class="coach" id="coachStatus" aria-live="polite"></span></div>
   </div>
 </div>
 <div class="pv" id="pv" hidden role="dialog" aria-label="Play-along view">
-  <div class="pv-top"><button class="pv-x" id="pvExit">✕ Exit</button><div class="pv-title"><b id="pvSong"></b><span id="pvSec"></span></div><button class="pv-x" data-themebtn>◐ Auto</button></div>
+  <div class="pv-top"><button class="pv-x" id="pvExit"><i data-ic="x"></i>Exit</button><div class="pv-title"><b id="pvSong"></b><span id="pvSec"></span></div><button class="pv-x" data-themebtn>Auto theme</button></div>
   <div class="pv-main">
     <div class="pv-now"><span class="pv-label" id="pvLabel">Tap play</span><span class="pv-chord" id="pvChord">G</span><span class="pv-shape" id="pvShape"></span><div class="pv-diag" id="pvDiag"></div></div>
     <div class="pv-next"><span class="pv-label">Next</span><span class="pv-nchord" id="pvNext"></span><span class="pv-in" id="pvIn"></span><div class="pv-ndiag" id="pvNDiag"></div></div>
   </div>
   <div class="pv-strum" id="pvStrum"></div>
-  <div class="coachrow pv-coachrow"><span class="judge-dot" id="pvJudge" aria-hidden="true"></span><span class="coach" id="pvCoach" aria-live="polite"></span><button class="chip" data-speedup aria-pressed="false">⏫ Speed up</button><button class="chip" data-listen aria-pressed="false">🎤 Listen</button></div>
+  <div class="coachrow pv-coachrow"><span class="judge-dot" id="pvJudge" aria-hidden="true"></span><span class="coach" id="pvCoach" aria-live="polite"></span><button class="chip" data-speedup aria-pressed="false"><i data-ic="speed"></i>Speed up</button><button class="chip" data-listen aria-pressed="false"><i data-ic="mic"></i>Listen</button></div>
   <div class="pv-bars" id="pvBars"></div>
   <div class="pv-ctrl">
     <div class="bpm"><button id="pvDown" aria-label="Slower">−</button><output><span id="pvBpm">80</span> bpm</output><button id="pvUp" aria-label="Faster">+</button></div>
-    <span class="pv-playgrp"><button class="pv-restart" id="pvRestart" aria-label="Restart from the beginning">⏮</button><button class="pv-play" id="pvPlay" aria-label="Play">▶</button></span>
+    <span class="pv-playgrp"><button class="pv-restart" id="pvRestart" aria-label="Restart from the beginning"><i data-ic="restart"></i></button><button class="pv-play" id="pvPlay" aria-label="Play"><i data-ic="play"></i></button></span>
     <select id="pvLoop" aria-label="What to play"></select>
   </div>
 </div>
 <div class="tv" id="tv" hidden role="dialog" aria-label="TV mode">
   <div class="tv-top"><div class="tv-title"><b id="tvSong"></b><span id="tvArtist"></span></div>
     <div class="tv-secbox"><span id="tvSec"></span><span id="tvBar"></span></div>
-    <button class="tv-btn" data-themebtn>Theme: Auto</button><button class="tv-btn" id="tvFull">⛶ Full screen</button><button class="tv-btn" id="tvExit">✕ Exit</button></div>
+    <button class="tv-btn" data-themebtn>Theme: Auto</button><button class="tv-btn" id="tvFull"><i data-ic="expand"></i>Full screen</button><button class="tv-btn" id="tvExit"><i data-ic="x"></i>Exit</button></div>
   <div class="tv-main">
     <div class="tv-hwy" id="tvHwy"><div id="tvTrack"></div><div class="tv-hit" id="tvHit"></div><div class="tv-count" id="tvCount" hidden>1</div><div class="tv-prog"><i id="tvProg"></i></div></div>
     <div class="tv-side">
@@ -74,13 +74,13 @@
     </div>
   </div>
   <div class="tv-bottom">
-    <button class="tv-btn" id="tvRestart" aria-label="Restart from the beginning">⏮ Restart</button>
-    <button class="tv-btn" id="tvPlay">▶ Play</button>
+    <button class="tv-btn" id="tvRestart" aria-label="Restart from the beginning"><i data-ic="restart"></i>Restart</button>
+    <button class="tv-btn" id="tvPlay"><i data-ic="play"></i>Play</button>
     <span class="tv-tempo"><button class="tv-btn" id="tvDown" aria-label="Slower">−</button><b><span id="tvBpm">80</span> bpm</b><button class="tv-btn" id="tvUp" aria-label="Faster">+</button></span>
     <select class="tv-btn" id="tvLoop" aria-label="What to play"></select>
-    <button class="tv-btn chip" data-speedup aria-pressed="false">⏫ Speed up</button><button class="tv-btn chip" data-listen aria-pressed="false">🎤 Listen</button>
+    <button class="tv-btn chip" data-speedup aria-pressed="false"><i data-ic="speed"></i>Speed up</button><button class="tv-btn chip" data-listen aria-pressed="false"><i data-ic="mic"></i>Listen</button>
     <span class="tv-coach" id="tvCoach" aria-live="polite"></span>
-    <span class="tv-keys">Space pause · R restart · L listen · ← → tempo · F full screen · Esc exit</span>
+    <span class="tv-keys"><kbd>Space</kbd> pause <kbd>R</kbd> restart <kbd>L</kbd> listen <kbd>← →</kbd> tempo <kbd>F</kbd> full screen <kbd>Esc</kbd> exit</span>
   </div>
 </div>
 <script src="data/chords.js"></script>

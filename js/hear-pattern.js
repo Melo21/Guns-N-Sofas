@@ -2,7 +2,7 @@
 const H={on:false,timeouts:[],btn:null};
 function hearStop(){H.timeouts.forEach(clearTimeout);H.timeouts=[];H.on=false;lastVoices.forEach(g=>{try{g.gain.setTargetAtTime(0,ac().currentTime,.03)}catch(e){}});
   document.querySelectorAll('.pattern .arw.hit').forEach(e=>e.classList.remove('hit'));
-  document.querySelectorAll('[data-hear]').forEach(b=>b.textContent='▶ Hear it');H.btn=null}
+  document.querySelectorAll('[data-hear]').forEach(b=>b.innerHTML=IC.play+'Hear it');H.btn=null}
 function hearPattern(s,si,btn){
   const same=H.on&&H.btn===btn;hearStop();if(same)return;
   if(P.playing)stop();

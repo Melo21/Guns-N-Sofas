@@ -1,7 +1,7 @@
 /* ---------- light / dark toggle ---------- */
 const hostTheme=document.documentElement.getAttribute('data-theme');
 let theme=store.get('ss-theme','auto');
-const THEME_LABEL={auto:'Auto theme',light:'☀ Light',dark:'☾ Dark'};
+const THEME_LABEL={auto:'Auto theme',light:'Light theme',dark:'Dark theme'};
 const THEME_NAME={auto:'Match device',light:'Light',dark:'Dark'};
 function applyTheme(){const r=document.documentElement;
   if(theme==='auto'){if(hostTheme)r.setAttribute('data-theme',hostTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',theme);

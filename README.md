@@ -26,6 +26,8 @@ guitar sound, and TV mode turns any screen into a scrolling chord highway you ca
   light and full strums, chucks, bass notes, palm muting, swing, and section endings.
 - **Play it like a game:** with Listen on, every strum scores points with a combo multiplier, and each full
   round ends with a grade (S to D) and 1 to 5 stars. Each song tracks your mastery, best score, and best tempo.
+- **Vintage amp look:** black tolex and gold piping in the dark theme, blonde tolex with an oxblood grille in
+  the light theme. Your level is a knob on the amp, and the pilot light glows once you've practiced today.
 - **Missions and levels:** three daily missions, XP for every round, a practice-day streak, and player levels
   that unlock new venues for the play-along backdrop, from the Living Room to the Arena.
 - **Speed-up mode:** adds 5 bpm after every 3 rounds, up to the record tempo.

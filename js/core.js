@@ -30,3 +30,20 @@ function diagram(shape){
     else o+=`<circle cx="${x}" cy="${Y(+ch)}" r="4.4" fill="currentColor"/>`;});
   return o+'</svg>';
 }
+/* ---------- line icons (replace emoji and text glyphs) ---------- */
+const svgI=(d,fill)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${fill?`<path d="${d}" fill="currentColor"/>`:`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`}</svg>`;
+const IC={
+  play:svgI('M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.6-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z',1),
+  pause:svgI('M7 4.5h3.2v15H7zM13.8 4.5H17v15h-3.2z',1),
+  restart:svgI('M5 5v14M19 5.8v12.4a.7.7 0 0 1-1.1.6L9.4 12.6a.7.7 0 0 1 0-1.2l8.5-6.2a.7.7 0 0 1 1.1.6z'),
+  mic:svgI('M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21'),
+  speed:svgI('M3.5 17a8.5 8.5 0 1 1 17 0M12 17l4.2-5.2M7 17h.01M17 17h.01'),
+  flame:svgI('M12 3.5c.6 3.4 4.5 5 4.5 9.6a4.5 4.5 0 0 1-9 0c0-2.2 1.3-3.4 1.9-4.7.9 1 1.4 1.9 1.5 2.9 1-1.9 1.6-4.6 1.1-7.8z'),
+  check:svgI('M5 12.5l4.5 4.5L19 7'),
+  x:svgI('M6 6l12 12M18 6 6 18'),
+  expand:svgI('M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'),
+  minus:svgI('M5 12h14'),plus:svgI('M12 5v14M5 12h14'),
+  star:svgI('M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z',1),
+};
+function hydrateIcons(root=document){root.querySelectorAll('i[data-ic]').forEach(i=>{const k=i.dataset.ic;if(IC[k]){i.outerHTML=IC[k]}})}
+document.addEventListener('DOMContentLoaded',()=>hydrateIcons());

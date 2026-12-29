@@ -101,7 +101,7 @@ function sbRound(){
   const opts=shuffle([ans,...shuffle(PATTERNS.filter(x=>x!==ans)).slice(0,3)]);
   $('#app').innerHTML=`<a class="back" href="#game-strumback">‹ Quit</a>
    <div class="hud"><div><span class="eyebrow">Round</span><b>${SB2.round} / 10</b></div><div><span class="eyebrow">Score</span><b>${SB2.score}</b></div><div><span class="eyebrow">Chord</span><b>${chord}</b></div></div>
-   <div class="stage"><button class="listen" id="bHear" aria-label="Play the pattern again">▶</button><p class="muted" id="bMsg">Listen: one bar of clicks, then two bars of the pattern.</p></div>
+   <div class="stage"><button class="listen" id="bHear" aria-label="Play the pattern again">${IC.play}</button><p class="muted" id="bMsg">Listen: one bar of clicks, then two bars of the pattern.</p></div>
    <div class="patopts">${opts.map((o,i)=>`<button class="ans pat" data-i="${i}"><span class="pa">${arrows(o.p).map(a=>`<i>${a}</i>`).join('')}</span><span class="cnt8">${['1','&','2','&','3','&','4','&'].map(n=>`<i>${n}</i>`).join('')}</span></button>`).join('')}</div>
    <div id="bAfter" hidden class="trainer"><p id="bVerdict"></p><p class="muted" style="font-size:.9rem">Now pick up your guitar and play it on ${chord}. The loop runs four bars after a one-bar count-in, and the arrows light up as you go.</p>
     <div class="pair"><button class="btn" id="bLoop">Loop it and play along</button><button class="btn ghost" id="bNext">${SB2.round>=10?'See results':'Next pattern'}</button></div></div>`;
@@ -145,7 +145,7 @@ function earRound(){
   const ans=pick(pool);const opts=shuffle([ans,...shuffle(pool.filter(c=>c!==ans)).slice(0,3)]);
   $('#app').innerHTML=`<a class="back" href="#game-ear">‹ Quit</a>
    <div class="hud"><div><span class="eyebrow">Round</span><b>${EAR.round} / 10</b></div><div><span class="eyebrow">Score</span><b>${EAR.score}</b></div></div>
-   <div class="stage"><button class="listen" id="eHear" aria-label="Play the chord again">▶</button><p class="muted" id="eMsg">Which chord is this?</p></div>
+   <div class="stage"><button class="listen" id="eHear" aria-label="Play the chord again">${IC.play}</button><p class="muted" id="eMsg">Which chord is this?</p></div>
    <div class="answers">${opts.map(o=>`<button class="ans" data-a="${o}">${o}</button>`).join('')}</div>
    <button class="btn" id="eNext" hidden>${EAR.round>=10?'See results':'Next chord'}</button>`;
   const hear=()=>playShape(SHAPES[ans]);

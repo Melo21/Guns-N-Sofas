@@ -53,7 +53,7 @@ function patternCard(s){
     const g=groups.find(x=>x.key===key);if(g)g.names.push(sec.name);else groups.push({key,si,base,fill:sec.fill,tags,names:[sec.name]})});
   const all=s.sections.map((x,i)=>secPat(s,i)+(x.fill||'')).join('');
   return `<section class="pattern" aria-label="Strum patterns"><div class="sec-h"><h3>Strum pattern${groups.length>1?'s':''}</h3><span class="muted" style="font-size:.8rem">${groups.length>1?'changes by section':''}</span></div>
-   ${groups.map(g=>`<div class="pgroup"><div class="sec-h"><span class="pname">${g.names.join(', ')}${g.tags.length?` <span class="ftag">${g.tags.join(' · ')}</span>`:''}</span><button class="hear" data-hear="${g.si}">▶ Hear it</button></div>
+   ${groups.map(g=>`<div class="pgroup"><div class="sec-h"><span class="pname">${g.names.join(', ')}${g.tags.length?` <span class="ftag">${g.tags.join(' · ')}</span>`:''}</span><button class="hear" data-hear="${g.si}">${IC.play}Hear it</button></div>
      ${patRows(g.base,'b'+g.si)}${g.fill?`<span class="barlab">Last bar of the section</span>${patRows(g.fill,'f'+g.si)}`:''}</div>`).join('')}
    <details class="legend"><summary>What the symbols mean</summary><p class="muted" style="font-size:.85rem">↓ strum down &nbsp; ↑ strum up &nbsp; · keep your hand moving but miss the strings.${/[du]/.test(all)?' &nbsp; Small faded arrows are light strums: brush just a few strings softly. Mixing light and full strums is what makes a pattern groove instead of sounding mechanical.':''}${/[Xx]/.test(all)?' &nbsp; ✕ chuck: strum down while the side of your palm lands on the strings, for a muted click.':''}${/[Bb]/.test(all)?' &nbsp; B pick just the lowest note of the chord.':''}${s.pm||s.sections.some(x=>x.pm)?' &nbsp; Palm mute: rest the edge of your strumming hand on the strings right by the bridge.':''} Count out loud: one and two and three and four and.</p></details></section>`;
 }
@@ -70,7 +70,7 @@ function songView(id){
    <div class="fact"><span class="eyebrow">Start at</span><b>${s.bpm[0]} bpm</b></div>
    ${bestTempo[s.id]?`<div class="fact"><span class="eyebrow">Your best</span><b>${bestTempo[s.id]} bpm</b></div>`:''}
    <div class="fact"><span class="eyebrow">Record tempo</span><b>${s.bpm[1]?`~${s.bpm[1]} bpm <button class="usebpm" data-usebpm="${s.bpm[1]}">Use</button>`:'Match by ear'}</b></div></div>
-  <div class="playbtns"><button class="btn bigplay" id="bigPlay">▶ Play along</button><button class="btn bigplay tvbtn" id="tvBtn">${ICON.tv} TV mode</button></div>
+  <div class="playbtns"><button class="btn bigplay" id="bigPlay">${IC.play}Play along</button><button class="btn bigplay tvbtn" id="tvBtn">${ICON.tv} TV mode</button></div>
   <details class="howto"><summary>How to play it: ${s.skill}</summary><p>${s.tip}</p></details>
   ${patternCard(s)}
   ${s.barre?`<section class="sec"><h3>Barre chord shape</h3><div class="seg" role="group" aria-label="Shape difficulty">${['easy','full'].map(l=>`<button data-lvl="${l}" aria-pressed="${lvlOf(s)===l}">${l==='easy'?'Easier shapes':'Full barres'}</button>`).join('')}</div>

@@ -58,10 +58,10 @@ function mastery(s){const r=GM.songs[s.id];const acc=r?r.acc:0;
   const cap=tempoCap(s),bt=bestTempo[s.id]||0,tp=bt?Math.max(0,Math.min(1,(bt-s.bpm[0]+5)/(cap-s.bpm[0]+5))):0;
   return Math.round(100*(0.6*acc+0.4*tp))}
 function ring(pct,size=40,label=true){const r=(size-6)/2,c=2*Math.PI*r,off=c*(1-pct/100);
-  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Mastery ${pct}%"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="4"/>
-   <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--hot)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>
-   ${label?`<text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" font-size="${size*.3}" font-weight="800" fill="var(--ink)">${pct}</text>`:''}</svg>`}
-const starsHtml=(n,max=5)=>`<span class="stars" aria-label="${n} of ${max} stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(max-n)}</span></span>`;
+  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Mastery ${pct}%"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="3"/>
+   <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="butt" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>
+   ${label?`<text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" font-size="${size*.3}" font-family="var(--body)" font-weight="700" fill="var(--ink)">${pct}</text>`:''}</svg>`}
+const starsHtml=(n,max=5)=>`<span class="stars" role="img" aria-label="${n} of ${max} stars">${IC.star.repeat(n)}<span class="off">${IC.star.repeat(max-n)}</span></span>`;
 
 /* ---- scoring during a round (Listen mode) ---- */
 const SC={score:0,maxStreak:0};
@@ -93,11 +93,11 @@ function gameRound(r,sped){
 /* ---- results card ---- */
 let resTimer=0;
 function showResults(res,xp,s){const el=$('#results');if(!el)return;
-  el.innerHTML=res?`<button class="res-x" aria-label="Close">✕</button><div class="res-grade g-${res.grade}">${res.grade}</div>
+  el.innerHTML=res?`<button class="res-x" aria-label="Close">${IC.x}</button><div class="res-grade g-${res.grade}">${res.grade}</div>
     <div class="res-body"><b>${res.whole?'Round complete':'Section complete'}</b>${starsHtml(res.stars)}
     <span class="res-stats">${res.score.toLocaleString()} pts · ${res.acc}% on time${res.ch!=null?` · chords ${res.ch}%`:''} · best streak ${res.maxStreak}</span>
     <span class="res-xp">+${xp} XP${res.newBest?' · New best score!':''}</span></div>`
-   :`<button class="res-x" aria-label="Close">✕</button><div class="res-grade g-none">✓</div><div class="res-body"><b>Round complete</b>
+   :`<button class="res-x" aria-label="Close">${IC.x}</button><div class="res-grade g-none">${IC.check}</div><div class="res-body"><b>Round complete</b>
     <span class="res-stats">${s.title} at ${P.bpm} bpm</span><span class="res-xp">+${xp} XP · Turn on Listen to earn stars</span></div>`;
   el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   el.querySelector('.res-x').onclick=()=>{el.classList.remove('show');el.hidden=true};
@@ -107,45 +107,43 @@ function celebrate(msg){const el=$('#celebrate');if(!el)return toast(msg);el.inn
 
 /* ---- player card on the home screen ---- */
 function playerCard(){const L=levelOf(GM.xp),lo=levelXp(L),hi=levelXp(L+1),pct=Math.round(100*(GM.xp-lo)/(hi-lo)),v=currentVenue(),ds=dayStreak();
-  const nextV=VENUES.find(x=>x.lvl>L);
-  return `<section class="hero" aria-label="Your progress">${roomScene()}
-   <div class="hero-in"><p class="hello">${greeting()}</p>
-    <div class="lvl-row"><span class="lvl-badge">${L}</span><div class="lvl-txt"><b>${titleOf(L)}</b><span>Playing in the ${v.name}</span></div>
-     ${ds?`<span class="daystreak" title="Practice days in a row">🔥 ${ds} day${ds===1?'':'s'}</span>`:''}</div>
-    <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress to level ${L+1}"><i style="width:${pct}%"></i></div>
-    <span class="xp-txt">${GM.xp-lo} / ${hi-lo} XP to level ${L+1}${nextV?` · ${nextV.name} unlocks at level ${nextV.lvl}`:''}</span></div></section>`}
-function greeting(){const h=new Date().getHours();return h<5?'Late night jam?':h<12?'Good morning, rockstar':h<17?'Good afternoon, rockstar':'Good evening, rockstar'}
+  const nextV=VENUES.find(x=>x.lvl>L),lit=GM.day&&GM.day.last===today();
+  return `<section class="hero amp" aria-label="Your progress">
+   <div class="amp-panel">
+    ${knob(L,pct)}
+    <div class="amp-id"><b>${titleOf(L)}</b><span>Level ${L} · playing in the ${v.name}</span></div>
+    <span class="jewel ${lit?'lit':''}" title="${lit?'You practiced today':'Play a round to light it up'}"></span>
+   </div>
+   <div class="amp-scale"><div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress to level ${L+1}"><i style="width:${pct}%"></i></div>
+    <span class="xp-txt">${GM.xp-lo} of ${hi-lo} XP to level ${L+1}${nextV?`. The ${nextV.name} opens at level ${nextV.lvl}.`:''}</span></div>
+   <div class="amp-grille"><p class="hello">${greeting()}</p>${ds?`<span class="daystreak" title="Practice days in a row">${IC.flame}${ds} day${ds===1?'':'s'} in a row</span>`:''}
+    <span class="amp-logo" aria-hidden="true">Guns N' Sofas</span></div>
+  </section>`}
+function knob(L,pct){const a=-150+300*pct/100,ticks=[...Array(11)].map((_,k)=>{const t=(-150+30*k)*Math.PI/180;
+   return `<line x1="${32+Math.sin(t)*25}" y1="${32-Math.cos(t)*25}" x2="${32+Math.sin(t)*29}" y2="${32-Math.cos(t)*29}"/>`}).join('');
+  return `<svg class="knob" viewBox="0 0 64 64" role="img" aria-label="Level ${L}, ${pct}% to the next level"><g class="kt">${ticks}</g>
+   <circle cx="32" cy="32" r="21" class="kskirt"/><circle cx="32" cy="32" r="14.5" class="kcap"/>
+   <line x1="${32+Math.sin(a*Math.PI/180)*15.5}" y1="${32-Math.cos(a*Math.PI/180)*15.5}" x2="${32+Math.sin(a*Math.PI/180)*21}" y2="${32-Math.cos(a*Math.PI/180)*21}" class="kptr"/>
+   <text x="32" y="33" dominant-baseline="middle" text-anchor="middle" class="knum">${L}</text></svg>`}
+function greeting(){const h=new Date().getHours();return h<5?'Late night session':h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
 function missionsCard(){const list=todaysMissions(),done=list.filter(m=>m.done).length;
   return `<section class="missions card-sec" id="missions"><div class="sec-h"><h2 class="sh">Today's missions</h2><span class="muted small">${done} of 3 done</span></div>
-   ${list.map(m=>`<div class="mission ${m.done?'done':''}"><span class="mcheck" aria-hidden="true">${m.done?'✓':''}</span><div class="mtxt"><span>${m.text}</span>
+   ${list.map(m=>`<div class="mission ${m.done?'done':''}"><span class="mcheck" aria-hidden="true">${m.done?IC.check:''}</span><div class="mtxt"><span>${m.text}</span>
     <div class="mbar"><i style="width:${Math.round(100*m.p/m.goal)}%"></i></div></div><span class="mxp">+${m.xp}</span></div>`).join('')}</section>`}
 function paintMissions(){const el=$('#missions');if(el)el.outerHTML=missionsCard()}
 function paintPlayer(){const el=document.querySelector('.hero');if(el)el.outerHTML=playerCard()}
 
 /* ---- illustrations ---- */
-function roomScene(){return `<svg class="room" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-  <rect width="400" height="150" fill="var(--wall)"/>
-  <g class="win"><rect x="36" y="22" width="78" height="62" rx="6" fill="var(--sky)"/><circle cx="92" cy="40" r="9" fill="var(--orb)"/>
-   <path d="M75 22v62M36 53h78" stroke="var(--frame)" stroke-width="4"/><rect x="36" y="22" width="78" height="62" rx="6" fill="none" stroke="var(--frame)" stroke-width="5"/></g>
-  <ellipse cx="318" cy="56" rx="70" ry="52" fill="var(--glow)"/>
-  <path d="M318 46v84" stroke="var(--wood)" stroke-width="4"/><path d="M300 46h36l-8-22h-20z" fill="var(--shade)"/><ellipse cx="318" cy="132" rx="16" ry="4" fill="var(--wood)"/>
-  <rect x="0" y="128" width="400" height="22" fill="var(--floor)"/><ellipse cx="200" cy="140" rx="120" ry="9" fill="var(--rug)"/>
-  <g class="sofa"><rect x="140" y="84" width="130" height="32" rx="12" fill="var(--sofa)"/><rect x="128" y="100" width="154" height="30" rx="12" fill="var(--sofa)"/>
-   <rect x="120" y="94" width="24" height="38" rx="10" fill="var(--sofa2)"/><rect x="266" y="94" width="24" height="38" rx="10" fill="var(--sofa2)"/>
-   <rect x="150" y="104" width="54" height="14" rx="6" fill="var(--sofa2)"/><rect x="206" y="104" width="54" height="14" rx="6" fill="var(--sofa2)"/>
-   <rect x="134" y="128" width="6" height="8" fill="var(--wood)"/><rect x="270" y="128" width="6" height="8" fill="var(--wood)"/></g>
-  <g class="guitar" transform="rotate(-14 362 110)"><rect x="358" y="52" width="6" height="46" rx="2" fill="var(--wood)"/><rect x="355" y="46" width="12" height="10" rx="2" fill="var(--wood)"/>
-   <ellipse cx="361" cy="108" rx="15" ry="13" fill="var(--hot)"/><ellipse cx="361" cy="124" rx="18" ry="14" fill="var(--hot)"/><circle cx="361" cy="112" r="4.5" fill="var(--wall)"/></g>
- </svg>`}
-const ART_PAL=[['#E0A33A','#7A3E2B'],['#7FAF8F','#2E4A43'],['#C9706A','#3D2C4E'],['#5E8FB0','#22324A'],['#D98B3C','#3A3F2E'],['#B48BC7','#3A2B45'],['#E6C15A','#5A3A2A'],['#6FB2A6','#2D3B5A']];
-function art(s,size=56){let h=0;for(const ch of s.id)h=(h*33+ch.charCodeAt(0))>>>0;const [a,b]=ART_PAL[h%ART_PAL.length],kind=(h>>3)%4,id='a'+(h%99999);
+const ART_PAL=[['#5B2622','#E9D9B6'],['#1F2A3A','#D9B970'],['#3E4430','#E7D7AE'],['#B89A63','#2A1F14'],['#E6D8BA','#5B2622'],['#191512','#C9A15A'],['#2F5551','#EBDDBE'],['#6B3B26','#EBD3A4']];
+function art(s,size=56){let h=0;for(const ch of s.id)h=(h*33+ch.charCodeAt(0))>>>0;const [b,a]=ART_PAL[h%ART_PAL.length],kind=(h>>3)%4,id='a'+(h%99999);
   const words=s.title.replace(/\(.*?\)/g,'').split(/\s+/).filter(w=>/^[A-Za-z0-9]/.test(w)),ini=(words[0]?words[0][0]:'?')+(words[1]?words[1][0]:'');
-  const pat=kind===0?`<g opacity=".35">${[0,1,2,3,4,5].map(i=>`<rect x="${-10+i*14}" y="-10" width="6" height="80" fill="${a}" transform="rotate(30 28 28)"/>`).join('')}</g>`
-   :kind===1?`<g opacity=".5">${[44,34,24,14].map(r=>`<circle cx="56" cy="56" r="${r}" fill="none" stroke="${a}" stroke-width="3"/>`).join('')}</g>`
-   :kind===2?`<g opacity=".45">${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<circle cx="${7+c*14}" cy="${7+r*14}" r="3" fill="${a}"/>`).join('')).join('')}</g>`
-   :`<path d="M0 40 Q14 28 28 40 T56 40 V56 H0Z" fill="${a}" opacity=".6"/><path d="M0 48 Q14 38 28 48 T56 48 V56 H0Z" fill="${a}" opacity=".5"/>`;
-  return `<svg class="art" width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true"><defs><clipPath id="${id}"><rect width="56" height="56" rx="10"/></clipPath></defs>
-   <g clip-path="url(#${id})"><rect width="56" height="56" fill="${b}"/>${pat}</g><text x="28" y="31" dominant-baseline="middle" text-anchor="middle" font-family="var(--display)" font-weight="800" font-size="${ini.length>1?20:24}" fill="#fff">${ini}</text></svg>`}
+  const pat=kind===0?`<g stroke="${a}" stroke-width=".7" opacity=".28">${[...Array(16)].map((_,i)=>`<path d="M${-56+i*7} 56l56-56"/><path d="M${i*7} 56l-56-56"/>`).join('')}</g>`
+   :kind===1?`<g stroke="${a}" stroke-width=".6" opacity=".35">${[...Array(13)].map((_,i)=>{const t=(-90+i*15)*Math.PI/180;return `<path d="M28 58L${28+Math.cos(t)*80} ${58+Math.sin(t)*80}"/>`}).join('')}</g>`
+   :kind===2?`<circle cx="58" cy="28" r="24" fill="#0d0b09"/><g fill="none" stroke="#3a332c" stroke-width=".5">${[21,18,15,12].map(r=>`<circle cx="58" cy="28" r="${r}"/>`).join('')}</g><circle cx="58" cy="28" r="7" fill="${a}"/>`
+   :`<rect x="0" y="38" width="56" height="3" fill="${a}" opacity=".85"/><rect x="0" y="43" width="56" height="1.2" fill="${a}" opacity=".6"/>`;
+  return `<svg class="art" width="${size}" height="${size}" viewBox="0 0 56 56" aria-hidden="true"><defs><clipPath id="${id}"><rect width="56" height="56" rx="3"/></clipPath></defs>
+   <g clip-path="url(#${id})"><rect width="56" height="56" fill="${b}"/>${pat}<rect x="3.5" y="3.5" width="49" height="49" fill="none" stroke="${a}" stroke-opacity=".55" stroke-width=".8"/></g>
+   <text x="${kind===2?20:28}" y="${kind===3?26:30}" dominant-baseline="middle" text-anchor="middle" font-family="Gloock,Georgia,serif" font-size="${ini.length>1?19:23}" fill="${a}">${ini}</text></svg>`}
 
 /* ---- venue picker (Settings) ---- */
 function venuePicker(){const L=levelOf(GM.xp),cur=currentVenue().id;
