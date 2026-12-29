@@ -65,7 +65,7 @@ function trDraw(){const c=ac();
 }
 function trStop(silent){clearInterval(TR.timer);cancelAnimationFrame(TR.raf);TR.running=false;idleWake();
   if(silent)return;$('#tStart').hidden=false;$('#tStop').hidden=true;trPaint();$('#tCount').textContent=TR.changes}
-function trFinish(){trStop(true);$('#tStart').hidden=false;$('#tStop').hidden=true;$('#tLeft').textContent='0';
+function trFinish(){trStop(true);missionProgress('drill',1);addXp(15);$('#tStart').hidden=false;$('#tStop').hidden=true;$('#tLeft').textContent='0';
   const r=$('#result');r.hidden=false;
   r.innerHTML=`<p><strong>${TR.changes} changes at ${TR.bpm} bpm.</strong> How did they sound?</p>
    <div class="pair"><button class="btn" id="rClean">Clean, every chord rang</button><button class="btn ghost" id="rMessy">Some buzzed or were late</button></div>`;

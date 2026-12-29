@@ -35,7 +35,7 @@ function tvShow(it){if(!TV.open)return;TV.anchor={g:it.step-8+P.offset*8,t:it.t}
   if($('#tvNow').textContent!==it.chord||it.slot===0)tvSide(it.chord,it.bi,it.slot);else{const n=nextChange(it.bi,it.slot);$('#tvIn').textContent=n&&n.beats<=8?'in '+n.beats+(n.beats===1?' beat':' beats'):''}
   if(it.slot===0)tvSection(bar.si,bar.bi);
   if(bar.pat[it.slot]!=='-'){const h=$('#tvHit');h.classList.remove('pulse');void h.offsetWidth;h.classList.add('pulse')}}
-function tvOpen(){const s=P.song;if(!s)return;hearStop();pvClose();TV.open=true;
+function tvOpen(){const s=P.song;if(!s)return;applyVenue();hearStop();pvClose();TV.open=true;
   $('#tvSong').textContent=s.title;$('#tvArtist').textContent=s.artist+(s.capo?' · capo '+s.capo:' · no capo');
   $('#tvLoop').innerHTML=`<option value="all">Whole song</option>`+s.sections.map((x,i)=>`<option value="${i}">${x.name}</option>`).join('');
   $('#tv').hidden=false;document.body.classList.add('pv-lock');applyTheme();wakeOn();
@@ -73,7 +73,7 @@ function tvPicker(){
     </ul>
     <p class="muted" style="font-size:.9rem">Controls: Space or OK to play and stop, Left and Right for tempo, Up and Down to loop a section, F for full screen, Esc to exit. A Bluetooth keyboard or your laptop keys work, and many TV remotes send these keys in a TV browser. If the picture lags, turn on your TV's game mode.</p>
    </details>
-   <div class="tvgrid" id="tvGrid">${list.length?list.map(s=>`<button class="tvpick" data-tvsong="${s.id}"><span class="eyebrow">Chapter ${s.chapter} · ${s.artist}</span><b>${s.title}</b><span>${badge(s)} <span class="muted">${s.capo?'capo '+s.capo:'no capo'}</span></span></button>`).join(''):'<p class="muted">No songs match these filters.</p>'}</div>`;
+   <div class="tvgrid" id="tvGrid">${list.length?list.map(s=>`<button class="tvpick" data-tvsong="${s.id}">${art(s,64)}<span class="tp-txt"><span class="eyebrow">Chapter ${s.chapter} · ${s.artist}</span><b>${s.title}</b><span>${badge(s)} ${GM.songs[s.id]&&GM.songs[s.id].stars?starsHtml(GM.songs[s.id].stars):`<span class="muted">${s.capo?'capo '+s.capo:'no capo'}</span>`}</span></span></button>`).join(''):'<p class="muted">No songs match these filters.</p>'}</div>`;
   bindFilters(tvPicker);
   document.querySelectorAll('[data-tvsong]').forEach(b=>b.onclick=()=>{TV.pending=true;location.hash='song-'+b.dataset.tvsong});
   setTimeout(()=>{const first=document.querySelector('.tvpick');if(first&&location.hash==='#tv')first.focus({preventScroll:true})},50);

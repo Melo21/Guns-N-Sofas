@@ -33,7 +33,7 @@ let recent=store.get('ss-recent',[]);
 function markRecent(id){recent=[id,...recent.filter(x=>x!==id)].slice(0,8);store.set('ss-recent',recent)}
 function recentRow(){const list=recent.map(id=>SONGS.find(s=>s.id===id)).filter(Boolean);if(!list.length)return '';
   return `<section class="recent" aria-label="Recently played"><h2 class="sh">Jump back in</h2><div class="recent-row">${list.map(s=>{const st=statuses[s.id]||'none';
-    return `<a class="rcard" href="#song-${s.id}"><b>${s.title}</b><span class="muted">${s.artist}</span><span class="status ${st}">${STATUS[st]}</span></a>`}).join('')}</div></section>`}
+    return `<a class="rcard" href="#song-${s.id}">${art(s,44)}<b>${s.title}</b><span class="muted">${s.artist}</span><span class="rc-foot">${ring(mastery(s),30,false)}<span>${mastery(s)}% mastered</span></span></a>`}).join('')}</div></section>`}
 
 /* practice hub (chord change drill + games) */
 function practice(){
@@ -60,26 +60,28 @@ function about(){
   $('#app').innerHTML=pageHead('Settings')+`
    <section class="card-sec"><h2 class="sh">Appearance</h2>
     <div class="seg" role="group" aria-label="Theme">${['auto','light','dark'].map(t=>`<button data-settheme="${t}" aria-pressed="${theme===t}">${t==='auto'?'Match device':t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></section>
+   <section class="card-sec"><h2 class="sh">Venue</h2><p class="muted small">Your play-along backdrop. Level up to unlock more.</p>${venuePicker()}</section>
    <section class="card-sec"><h2 class="sh">Install</h2>
     ${isStandalone()?'<p class="muted">Installed. Open it from your home screen like any other app.</p>':`<p class="muted">Add ${APP_NAME} to your home screen to open it full screen, like a regular app. It also works offline once installed.</p>
     <button class="btn" id="installBtn" ${installEvt?'':'hidden'}>Install app</button>
     <p class="muted small">On iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.</p>`}</section>
    <section class="card-sec"><h2 class="sh">Your progress</h2>
-    <p class="muted">${played} song${played===1?'':'s'} marked Can play. Progress and best scores are saved on this device only.</p>
+    <p class="muted">${played} song${played===1?'':'s'} marked Can play. Progress, XP, and best scores are saved on this device only.</p>
     <button class="btn ghost" id="resetBtn">Reset progress</button>
-    <div id="resetConfirm" class="confirm" hidden><p>Clear song progress, recently played, and best scores? This cannot be undone.</p>
+    <div id="resetConfirm" class="confirm" hidden><p>Clear song progress, XP, levels, recently played, and best scores? This cannot be undone.</p>
      <div class="pair"><button class="btn danger" id="resetYes">Reset</button><button class="btn ghost" id="resetNo">Cancel</button></div></div></section>
    <section class="card-sec about"><div class="about-id">${LOGO}<div><b>${APP_NAME}</b><span class="muted">Version ${APP_VERSION} · Guitar practice for the couch</span></div></div>
     <p class="muted small">The play-along is a single acoustic guitar, so it shows how the guitar part should feel rather than sounding like the full recording. Chord charts are simplified practice arrangements, not official transcriptions, and no lyrics are included.</p>
     <p class="muted small">Guitar samples from <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noopener">nbrosowsky/tonejs-instruments</a> (CC BY 3.0), trimmed and converted for this app. Not affiliated with any artist, label, or Rocksmith.</p>
     <p class="small"><a href="${REPO_URL}" target="_blank" rel="noopener">Source code and full credits on GitHub</a></p></section>`;
+  bindVenuePicker();
   document.querySelectorAll('[data-settheme]').forEach(b=>b.onclick=()=>{theme=b.dataset.settheme;store.set('ss-theme',theme);applyTheme();
     document.querySelectorAll('[data-settheme]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   const ib=$('#installBtn');if(ib)ib.onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{const r=await installEvt.userChoice;if(r.outcome==='accepted')toast('Installing '+APP_NAME)}catch(e){}installEvt=null;ib.hidden=true};
   $('#resetBtn').onclick=()=>{$('#resetConfirm').hidden=false;$('#resetBtn').hidden=true};
   $('#resetNo').onclick=()=>{$('#resetConfirm').hidden=true;$('#resetBtn').hidden=false};
-  $('#resetYes').onclick=()=>{['ss-status','ss-recent','ss-arcade','ss-best2','ss-besttempo'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
-    statuses={};recent=[];bestTempo={};about();toast('Progress reset')};
+  $('#resetYes').onclick=()=>{['ss-status','ss-recent','ss-arcade','ss-best2','ss-besttempo','ss-game'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+    statuses={};recent=[];bestTempo={};Object.assign(GM,{xp:0,songs:{},day:{last:null,count:0},m:null,venue:null});about();toast('Progress reset')};
 }
 
 /* offline support: only on a real website, not inside previews */

@@ -20,21 +20,22 @@ function bindFilters(rerender){const go=()=>{const y=window.scrollY;rerender();w
   document.querySelectorAll('[data-lvf]').forEach(b=>b.onclick=()=>{lvFilter=b.dataset.lvf;store.set('ss-lvfilter',lvFilter);go()});
   const nc=document.querySelector('[data-nocapo]');if(nc)nc.onclick=()=>{noCapo=!noCapo;store.set('ss-nocapo',noCapo);go()}}
 const badge=s=>`<span class="lvl ${lvOf(s)}">${LV[lvOf(s)]}</span>`;
-function songCard(s,i){const st=statuses[s.id]||'none';return `<a class="song" href="#song-${s.id}">
-   <span class="num">${i+1}</span><span class="meta"><span class="t">${s.title} ${badge(s)}</span><span class="muted" style="font-size:.88rem">${s.artist} · ${s.skill}</span>
+function songCard(s,i){const st=statuses[s.id]||'none',R=GM.songs[s.id],m=mastery(s);return `<a class="song" href="#song-${s.id}">
+   ${art(s,52)}<span class="meta"><span class="t">${s.title} ${badge(s)}</span><span class="muted" style="font-size:.88rem">${s.artist} · ${s.skill}</span>
    <span class="pills">${songChords(s).map(c=>`<span class="pill ${s.barre&&s.barre[c]&&lvlOf(s)==='full'?'barre':''}">${c}</span>`).join('')}${s.capo?`<span class="pill" style="background:var(--hot-soft)">capo ${s.capo}</span>`:''}</span></span>
-   <span class="status ${st}">${STATUS[st]}</span></a>`}
+   <span class="song-side">${ring(m,42)}${R&&R.stars?starsHtml(R.stars):`<span class="status ${st}">${STATUS[st]}</span>`}</span></a>`}
 let homeQuery='';
 function home(){
   $('#player').hidden=true;
   const q=homeQuery.trim().toLowerCase(),hits=q?SONGS.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q)&&passes(s)):null;
-  $('#app').innerHTML=`${pageHead('Songs')}${nav('songs')}
+  $('#app').innerHTML=`${playerCard()}${nav('songs')}${q?'':missionsCard()}
+  <h1 class="songs-h">Songs</h1>
   <label class="search">${ICON.search}<input id="songSearch" type="search" placeholder="Search songs or artists" value="${homeQuery.replace(/"/g,'&quot;')}" autocomplete="off" aria-label="Search songs or artists"></label>
   ${q?'':recentRow()}
   ${filterRow()}
   ${hits?`<section class="chapter"><h2 class="sh">${hits.length} result${hits.length===1?'':'s'}</h2><div class="list">${hits.length?hits.map((s,i)=>songCard(s,i)).join(''):'<p class="muted">No songs match. Try another title or artist, or clear the filters.</p>'}</div></section>`:`
   <nav class="chap-nav">${CHAPTERS.map(c=>{const list=SONGS.filter(s=>s.chapter===c.n),got=list.filter(s=>statuses[s.id]==='got').length,ez=list.filter(s=>lvOf(s)==='easy').length;
-    return `<button class="chap-chip" data-ch="${c.n}"><span class="eyebrow">Chapter ${c.n}</span><strong>${c.name}</strong><span class="muted">${got} of ${list.length} can play · ${ez} easy</span></button>`}).join('')}</nav>
+    const avg=Math.round(list.reduce((a,s)=>a+mastery(s),0)/list.length);return `<button class="chap-chip" data-ch="${c.n}"><span class="chap-top"><span class="eyebrow">Chapter ${c.n}</span>${ring(avg,34,false)}</span><strong>${c.name}</strong><span class="muted">${list.length} songs · ${ez} easy · ${avg}% mastered</span></button>`}).join('')}</nav>
   ${CHAPTERS.map(c=>{const all=SONGS.filter(s=>s.chapter===c.n);let lastStep=0;
    const items=all.map((s,i)=>({s,i})).filter(({s})=>passes(s));
    return `<section class="chapter" id="chapter-${c.n}"><div style="display:flex;flex-direction:column;gap:6px"><p class="eyebrow">Chapter ${c.n}</p><h2>${c.name}</h2><p class="muted">${c.blurb}</p></div>
@@ -62,7 +63,8 @@ function songView(id){
   const st=statuses[s.id]||'none';
   markRecent(s.id);setActiveTab('songs');document.body.classList.add('detail');
   $('#app').innerHTML=`<a class="back" href="#">‹ Songs</a>
-  <header class="song-head"><h1>${s.title}</h1><p class="sub">${s.artist} · Chapter ${s.chapter}: ${CHAPTERS[s.chapter-1].name}</p><div>${badge(s)}</div></header>
+  <header class="song-head">${art(s,96)}<div class="sh-txt"><h1>${s.title}</h1><p class="sub">${s.artist} · Chapter ${s.chapter}: ${CHAPTERS[s.chapter-1].name}</p><div class="sh-meta">${badge(s)}${GM.songs[s.id]&&GM.songs[s.id].stars?starsHtml(GM.songs[s.id].stars):''}</div></div>
+   <div class="sh-mastery">${ring(mastery(s),64)}<span>Mastery</span>${GM.songs[s.id]&&GM.songs[s.id].score?`<small>Best ${GM.songs[s.id].score.toLocaleString()} pts</small>`:''}</div></header>
   <div class="facts"><div class="fact"><span class="eyebrow">Capo</span><b>${s.capo?'Fret '+s.capo:'None'}</b></div>
    <div class="fact"><span class="eyebrow">Sounds in</span><b>${s.key}</b></div>
    <div class="fact"><span class="eyebrow">Start at</span><b>${s.bpm[0]} bpm</b></div>

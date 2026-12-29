@@ -2,7 +2,7 @@
 
 <img src="icons/icon-192.png" alt="" width="72" align="right">
 
-**Couch guitar practice.**
+**Couch guitar practice that plays like a game.**
 
 Guitar practice for people who know their open chords and want to keep growing without weekly lessons.
 Songs are grouped into chapters and labeled by difficulty, every song has a play-along with real acoustic
@@ -24,6 +24,10 @@ guitar sound, and TV mode turns any screen into a scrolling chord highway you ca
 - **Easy, Medium, and Stretch labels**, plus a **No capo** filter.
 - **Play-along with real guitar sound.** Strum patterns change by section (quiet verse, loud chorus), with
   light and full strums, chucks, bass notes, palm muting, swing, and section endings.
+- **Play it like a game:** with Listen on, every strum scores points with a combo multiplier, and each full
+  round ends with a grade (S to D) and 1 to 5 stars. Each song tracks your mastery, best score, and best tempo.
+- **Missions and levels:** three daily missions, XP for every round, a practice-day streak, and player levels
+  that unlock new venues for the play-along backdrop, from the Living Room to the Arena.
 - **Speed-up mode:** adds 5 bpm after every 3 rounds, up to the record tempo.
 - **Listen mode:** uses your microphone to score your timing and chords each round, marks each strum
   on the TV highway, tracks your streak, and only speeds up when you play cleanly.

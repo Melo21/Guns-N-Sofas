@@ -21,7 +21,7 @@ function coachText(){
   const parts=[];
   if(CO.speedup){const cap=tempoCap(P.song);
     parts.push(P.bpm>=cap?`Top speed: ${P.bpm} bpm`:`Round ${Math.min(CO.roundsHere+1,CO.every)} of ${CO.every} at ${P.bpm} bpm`)}
-  if(CO.listen){parts.push(CO.r.beats?`${Math.round(100*CO.r.ontime/CO.r.beats)}% on time`:'Listening…');if(CO.streak>=4)parts.push(`Streak ${CO.streak}`)}
+  if(CO.listen){if(SC.score)parts.push(`${SC.score.toLocaleString()} pts${multNow()>1?' ×'+multNow():''}`);parts.push(CO.r.beats?`${Math.round(100*CO.r.ontime/CO.r.beats)}% on time`:'Listening…');if(CO.streak>=4)parts.push(`Streak ${CO.streak}`)}
   else if(CO.last&&CO.last.timing!=null)parts.push(`Last round ${CO.last.timing}% on time`);
   return parts.join(' · ');
 }
@@ -29,7 +29,7 @@ function coachPaint(){const t=coachText();['#coachStatus','#pvCoach','#tvCoach']
   document.querySelectorAll('[data-listen]').forEach(b=>{b.setAttribute('aria-pressed',CO.listen);b.classList.toggle('on',CO.listen)});
   document.querySelectorAll('[data-speedup]').forEach(b=>{b.setAttribute('aria-pressed',CO.speedup);b.classList.toggle('on',CO.speedup)})}
 
-function coachReset(){CO.roundsHere=0;CO.r=newRound();CO.streak=0;CO.expected=[];CO.onsets=[];coachPaint()}
+function coachReset(){CO.roundsHere=0;CO.r=newRound();CO.streak=0;CO.expected=[];CO.onsets=[];gameRoundReset();coachPaint()}
 
 /* ---- called by the player each time the song (or looped section) wraps around ---- */
 function coachRound(){
@@ -38,7 +38,7 @@ function coachRound(){
   CO.roundsHere++;
   const r=CO.r,timing=r.beats?Math.round(100*r.ontime/r.beats):null,chords=r.checks?Math.round(100*r.chordsOk/r.checks):null;
   CO.last={timing,chords};
-  let msg='';
+  let msg='',sped=false;
   if(CO.listen&&timing!=null){
     msg=`Round done: ${timing}% on time`+(chords!=null?`, chords ${chords}%`:'');
     const weak=Object.entries(r.byChord).filter(([,v])=>v.n>=3&&v.ok/v.n<0.6).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n)[0];
@@ -47,11 +47,12 @@ function coachRound(){
   if(CO.speedup&&CO.roundsHere>=CO.every){
     const cap=tempoCap(s),good=!CO.listen||timing==null||(timing>=80&&(chords==null||chords>=65));
     if(P.bpm>=cap){msg=msg||`You're at ${P.bpm} bpm, the top speed for this song`}
-    else if(good){const nb=Math.min(cap,P.bpm+5);setBpm(nb);msg=(msg?msg+'. ':'')+`Speeding up to ${nb} bpm`}
+    else if(good){const nb=Math.min(cap,P.bpm+5);setBpm(nb);sped=true;msg=(msg?msg+'. ':'')+`Speeding up to ${nb} bpm`}
     else{msg+=`. Staying at ${P.bpm} bpm until you hit 80% on time`}
     CO.roundsHere=0;
   }
   if(msg)toast(msg);
+  gameRound(r,sped);
   CO.r=newRound();
   document.querySelectorAll('.tvs.ok,.tvs.miss').forEach(e=>e.classList.remove('ok','miss'));
   coachPaint();
@@ -113,7 +114,7 @@ function judge(now){
       if(CO.offs.length>=6){const m=[...CO.offs].sort((a,b)=>a-b)[CO.offs.length>>1];CO.lat=Math.max(0,Math.min(0.25,m))}
       const err=Math.abs(off-CO.lat),ok=err<0.075;
       CO.r.beats++;CO.r.hits++;if(ok){CO.r.ontime++;CO.streak++}else CO.streak=0;
-      mark(best.g,ok?'ok':'late');
+      gameBeat(ok?'ok':'late');mark(best.g,ok?'ok':'late');
     }
   }
   for(const x of CO.expected){if(!x.done&&now>x.t+CO.lat+W+0.03){x.done=true;CO.r.beats++;CO.streak=0;mark(x.g,'miss')}}

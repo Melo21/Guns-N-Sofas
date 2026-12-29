@@ -4,7 +4,7 @@ function idleWake(){try{if(!PV.open&&!TV.open&&!TR.running&&!G.running)wakeOff()
 async function wakeOn(){try{if(navigator.wakeLock&&!PV.wake){PV.wake=await navigator.wakeLock.request('screen');PV.wake.addEventListener('release',()=>{PV.wake=null})}}catch(e){PV.wake=null}}
 function wakeOff(){try{if(PV.wake)PV.wake.release()}catch(e){}PV.wake=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(PV.open||TV.open||P.playing||TR.running||G.running))wakeOn()});
-function pvOpen(){
+function pvOpen(){applyVenue();
   const s=P.song;if(!s)return;hearStop();PV.open=true;PV.lastSi=-1;
   $('#pvSong').textContent=s.title;
   $('#pvLoop').innerHTML=`<option value="all">Whole song</option>`+s.sections.map((x,i)=>`<option value="${i}">${x.name}</option>`).join('');
