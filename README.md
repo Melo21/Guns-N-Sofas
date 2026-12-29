@@ -24,6 +24,9 @@ guitar sound, and TV mode turns any screen into a scrolling chord highway you ca
 - **Easy, Medium, and Stretch labels**, plus a **No capo** filter.
 - **Play-along with real guitar sound.** Strum patterns change by section (quiet verse, loud chorus), with
   light and full strums, chucks, bass notes, palm muting, swing, and section endings.
+- **Speed-up mode:** adds 5 bpm after every 3 rounds, up to the record tempo.
+- **Listen mode:** uses your microphone to score your timing and chords each round, marks each strum
+  on the TV highway, tracks your streak, and only speeds up when you play cleanly.
 - **Easier shapes for barre chords.** Barre songs can switch between a simpler shape and the full barre.
 - **Big view for phones** and **TV mode** for big screens, with the current and next chord shapes, a beat
   countdown to the next change, and keyboard or TV remote controls. The screen stays awake while you play.
@@ -64,7 +67,9 @@ Open the **TV mode** tab and pick a song. To get it on the TV:
 
 | Key | Action |
 |---|---|
-| Space or OK | Play and stop |
+| Space or OK | Play and pause |
+| R | Restart from the beginning |
+| L | Listen on or off |
 | Left and Right | Tempo down and up by 5 bpm |
 | Up and Down | Loop the previous or next section |
 | F | Full screen |

@@ -1,0 +1,157 @@
+/* ---------- coach: rounds, speed-up, and listening feedback ---------- */
+const CO={
+  speedup:store.get('ss-speedup',true), every:3,
+  roundsHere:0,           // full rounds finished at the current tempo
+  listen:false,
+  lat:0.05, offs:[],      // learned delay between a strum and the mic hearing it
+  expected:[], onsets:[], // beats to judge, and strums the mic heard
+  r:null,                 // stats for the round in progress
+  streak:0, last:null     // last round summary
+};
+let MIC=null;
+let bestTempo=store.get('ss-besttempo',{});
+const newRound=()=>({beats:0,hits:0,ontime:0,checks:0,chordsOk:0,byChord:{}});
+CO.r=newRound();
+
+function tempoCap(s){return s.bpm[1]||Math.min(200,s.bpm[0]+40)}
+
+/* ---- status line shown in the player bar, big view, and TV mode ---- */
+function coachText(){
+  if(!P.song)return '';
+  const parts=[];
+  if(CO.speedup){const cap=tempoCap(P.song);
+    parts.push(P.bpm>=cap?`Top speed: ${P.bpm} bpm`:`Round ${Math.min(CO.roundsHere+1,CO.every)} of ${CO.every} at ${P.bpm} bpm`)}
+  if(CO.listen){parts.push(CO.r.beats?`${Math.round(100*CO.r.ontime/CO.r.beats)}% on time`:'Listening…');if(CO.streak>=4)parts.push(`Streak ${CO.streak}`)}
+  else if(CO.last&&CO.last.timing!=null)parts.push(`Last round ${CO.last.timing}% on time`);
+  return parts.join(' · ');
+}
+function coachPaint(){const t=coachText();['#coachStatus','#pvCoach','#tvCoach'].forEach(id=>{const el=document.querySelector(id);if(el)el.textContent=t});
+  document.querySelectorAll('[data-listen]').forEach(b=>{b.setAttribute('aria-pressed',CO.listen);b.classList.toggle('on',CO.listen)});
+  document.querySelectorAll('[data-speedup]').forEach(b=>{b.setAttribute('aria-pressed',CO.speedup);b.classList.toggle('on',CO.speedup)})}
+
+function coachReset(){CO.roundsHere=0;CO.r=newRound();CO.streak=0;CO.expected=[];CO.onsets=[];coachPaint()}
+
+/* ---- called by the player each time the song (or looped section) wraps around ---- */
+function coachRound(){
+  const s=P.song;if(!s)return;
+  if(!bestTempo[s.id]||P.bpm>bestTempo[s.id]){bestTempo[s.id]=P.bpm;store.set('ss-besttempo',bestTempo)}
+  CO.roundsHere++;
+  const r=CO.r,timing=r.beats?Math.round(100*r.ontime/r.beats):null,chords=r.checks?Math.round(100*r.chordsOk/r.checks):null;
+  CO.last={timing,chords};
+  let msg='';
+  if(CO.listen&&timing!=null){
+    msg=`Round done: ${timing}% on time`+(chords!=null?`, chords ${chords}%`:'');
+    const weak=Object.entries(r.byChord).filter(([,v])=>v.n>=3&&v.ok/v.n<0.6).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n)[0];
+    if(weak)msg+=`. Check your ${weak[0]} chord`;
+  }
+  if(CO.speedup&&CO.roundsHere>=CO.every){
+    const cap=tempoCap(s),good=!CO.listen||timing==null||(timing>=80&&(chords==null||chords>=65));
+    if(P.bpm>=cap){msg=msg||`You're at ${P.bpm} bpm, the top speed for this song`}
+    else if(good){const nb=Math.min(cap,P.bpm+5);setBpm(nb);msg=(msg?msg+'. ':'')+`Speeding up to ${nb} bpm`}
+    else{msg+=`. Staying at ${P.bpm} bpm until you hit 80% on time`}
+    CO.roundsHere=0;
+  }
+  if(msg)toast(msg);
+  CO.r=newRound();
+  document.querySelectorAll('.tvs.ok,.tvs.miss').forEach(e=>e.classList.remove('ok','miss'));
+  coachPaint();
+}
+
+/* ---- the player tells the coach about each beat it schedules ---- */
+function coachExpect(t,slot,d,chord,g){
+  if(!CO.listen||d==='-'||slot%2)return;  // judge strums on the beat; up-strums are not scored
+  CO.expected.push({t,chord,g,done:false});
+}
+
+/* ---- microphone ---- */
+async function listenOn(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){
+    toast('Listening needs the full app: melo21.github.io/guns-n-sofas');return false}
+  try{
+    const c=ac();if(c.state==='suspended')await c.resume();
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+    const src=c.createMediaStreamSource(stream);
+    const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=70;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;  // keeps the click out of strum detection
+    const an=c.createAnalyser();an.fftSize=512;
+    const ch=c.createAnalyser();ch.fftSize=8192;ch.smoothingTimeConstant=0;
+    const mute=c.createGain();mute.gain.value=0;
+    src.connect(hp).connect(lp).connect(an);src.connect(ch);an.connect(mute);ch.connect(mute);mute.connect(c.destination);
+    MIC={stream,an,ch,buf:new Float32Array(an.fftSize),freq:new Float32Array(ch.frequencyBinCount),noise:0.004,prev:0,lastOn:0,timer:setInterval(micPoll,8)};
+    return true;
+  }catch(e){toast(e&&e.name==='NotAllowedError'?'Microphone access was blocked. Allow it in your browser settings to use Listen.':'Could not start the microphone on this device.');return false}
+}
+function listenOff(){if(!MIC)return;clearInterval(MIC.timer);try{MIC.stream.getTracks().forEach(t=>t.stop())}catch(e){}MIC=null}
+async function toggleListen(){
+  if(CO.listen){CO.listen=false;listenOff();coachPaint();toast('Listening off');return}
+  if(!(await listenOn()))return;
+  CO.listen=true;CO.offs=[];CO.expected=[];CO.onsets=[];CO.r=newRound();CO.streak=0;
+  const gs=$('#optStrum');if(gs&&gs.checked){gs.checked=false;toast('Listening. Guitar sound is off so I only hear you; the click keeps time.')}
+  else toast('Listening. Play along with the click.');
+  coachPaint();
+}
+
+/* detect strums from sudden jumps in loudness */
+function micPoll(){
+  if(!MIC)return;const c=ac(),b=MIC.buf;MIC.an.getFloatTimeDomainData(b);
+  let e=0;for(let i=0;i<b.length;i++)e+=b[i]*b[i];const rms=Math.sqrt(e/b.length),now=c.currentTime;
+  const isOnset=rms>Math.max(0.012,MIC.noise*4)&&rms>MIC.prev*1.6&&now-MIC.lastOn>0.09;
+  if(isOnset){MIC.lastOn=now;const t=now-(MIC.an.fftSize/c.sampleRate)/2;CO.onsets.push(t);setTimeout(()=>chordCheck(t),140)}
+  else MIC.noise=MIC.noise*0.97+rms*0.03;
+  MIC.prev=rms;
+  if(P.playing&&CO.listen)judge(now);
+}
+
+/* match heard strums to expected beats */
+function judge(now){
+  const W=0.13;
+  for(const t of CO.onsets.splice(0)){
+    let best=null,bd=1;
+    for(const x of CO.expected){if(x.done)continue;const d=Math.abs(t-CO.lat-x.t);if(d<bd){bd=d;best=x}}
+    if(best&&bd<W){best.done=true;best.heard=t;const off=t-best.t;
+      CO.offs.push(off);if(CO.offs.length>24)CO.offs.shift();
+      if(CO.offs.length>=6){const m=[...CO.offs].sort((a,b)=>a-b)[CO.offs.length>>1];CO.lat=Math.max(0,Math.min(0.25,m))}
+      const err=Math.abs(off-CO.lat),ok=err<0.075;
+      CO.r.beats++;CO.r.hits++;if(ok){CO.r.ontime++;CO.streak++}else CO.streak=0;
+      mark(best.g,ok?'ok':'late');
+    }
+  }
+  for(const x of CO.expected){if(!x.done&&now>x.t+CO.lat+W+0.03){x.done=true;CO.r.beats++;CO.streak=0;mark(x.g,'miss')}}
+  CO.expected=CO.expected.filter(x=>!x.done||now-x.t<2);
+  coachPaint();
+}
+function mark(g,kind){
+  if(g==null)return;
+  const cls=kind==='ok'?'ok':'miss';
+  if(TV.open&&TV.L){const p=((g%TV.L)+TV.L)%TV.L;document.querySelectorAll(`.tvs[data-g="${p}"],.tvs[data-g="${p+TV.L}"]`).forEach(e=>{e.classList.remove('ok','miss');e.classList.add(cls)})}
+  const flash=sel=>{const el=document.querySelector(sel);if(!el)return;el.classList.remove('judge-ok','judge-miss');void el.offsetWidth;el.classList.add(kind==='ok'?'judge-ok':'judge-miss')};
+  flash('#tvHit');flash('#pvJudge');flash('#coachStatus');
+}
+
+/* check which chord was strummed from its pitch content */
+const CHROMA_T={};
+function chordTemplate(shape,capo){const k=shape+'|'+capo;if(CHROMA_T[k])return CHROMA_T[k];
+  const v=new Array(12).fill(0);[...shape].forEach((ch,i)=>{if(ch==='x')return;const m=OPEN_MIDI[i]+(+ch)+capo;v[m%12]+=1});
+  const n=Math.hypot(...v)||1;return CHROMA_T[k]=v.map(x=>x/n)}
+function chordCheck(t){
+  if(!MIC||!CO.listen||!P.song)return;
+  const x=CO.expected.find(e=>e.heard===t);if(!x)return;   // only strums that matched a beat
+  const c=ac(),f=MIC.freq;MIC.ch.getFloatFrequencyData(f);
+  const hz=c.sampleRate/MIC.ch.fftSize,chroma=new Array(12).fill(0);
+  for(let i=Math.ceil(75/hz);i<Math.min(f.length,Math.floor(1300/hz));i++){const mag=Math.pow(10,f[i]/20);if(!isFinite(mag))continue;
+    const midi=Math.round(69+12*Math.log2(i*hz/440));chroma[((midi%12)+12)%12]+=Math.sqrt(mag)}
+  const n=Math.hypot(...chroma);if(!n)return;const v=chroma.map(a=>a/n);
+  const s=P.song,score=ch=>{const tpl=chordTemplate(shapeOf(s,ch),s.capo);return tpl.reduce((a,b,i)=>a+b*v[i],0)};
+  const cands=songChords(s),exp=score(x.chord),best=Math.max(...cands.map(score));
+  const ok=exp>=best-0.04;
+  CO.r.checks++;if(ok)CO.r.chordsOk++;
+  const bc=CO.r.byChord[x.chord]||(CO.r.byChord[x.chord]={n:0,ok:0});bc.n++;if(ok)bc.ok++;
+}
+
+/* ---- controls ---- */
+function bindCoachControls(){
+  document.querySelectorAll('[data-listen]').forEach(b=>b.onclick=toggleListen);
+  document.querySelectorAll('[data-speedup]').forEach(b=>b.onclick=()=>{CO.speedup=!CO.speedup;store.set('ss-speedup',CO.speedup);CO.roundsHere=0;coachPaint();
+    toast(CO.speedup?`Speed-up on: +5 bpm every ${CO.every} rounds`:'Speed-up off')});
+  coachPaint();
+}

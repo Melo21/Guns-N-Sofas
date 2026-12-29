@@ -14,7 +14,7 @@ function pvOpen(){
 function pvClose(){if(!PV.open)return;PV.open=false;$('#pv').hidden=true;document.body.classList.remove('pv-lock');if(!P.playing)wakeOff()}
 function pvReset(){if(!PV.open)return;flatten();const f=P.flat[0];
   $('#pvLabel').textContent='Tap play';pvChord(f.chords[0]);pvNext(0,0);pvSection(f.si,f.bi);pvStrum(f.pat,-1);$('#pvBpm').textContent=P.bpm;
-  $('#pvPlay').textContent=P.playing?'■':'▶';$('#pvPlay').setAttribute('aria-label',P.playing?'Stop':'Play')}
+  playLabels();coachPaint()}
 function pvChord(c){$('#pvChord').textContent=c;{const sh=shapeOf(P.song,c);$('#pvDiag').innerHTML=sh?diagram(sh):''}
   const nm=shapeName(P.song,c);$('#pvShape').textContent=nm!==c?nm:''}
 function pvNext(bi,slot){ // next chord change and how many beats away
@@ -37,7 +37,7 @@ function pvShow(it){if(!PV.open)return;
   pvNext(it.bi,it.slot);pvSection(bar.si,bar.bi);pvStrum(bar.pat,it.slot)}
 
 $('#pvOpenBtn').onclick=pvOpen;$('#pvExit').onclick=pvClose;
-$('#pvPlay').onclick=()=>{hearStop();P.playing?stop():start()};
+$('#pvPlay').onclick=togglePlay;$('#pvRestart').onclick=restart;
 $('#pvDown').onclick=()=>setBpm(P.bpm-5);$('#pvUp').onclick=()=>setBpm(P.bpm+5);
 $('#pvLoop').onchange=e=>{P.loop=e.target.value==='all'?null:+e.target.value;PV.lastSi=-1;updateLoop();if(P.playing){stop();start()}else resetNow()};
 window.addEventListener('keydown',e=>{if(PV.open&&e.key==='Escape')pvClose()});

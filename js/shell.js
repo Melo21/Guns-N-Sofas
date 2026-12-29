@@ -78,8 +78,8 @@ function about(){
   const ib=$('#installBtn');if(ib)ib.onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{const r=await installEvt.userChoice;if(r.outcome==='accepted')toast('Installing '+APP_NAME)}catch(e){}installEvt=null;ib.hidden=true};
   $('#resetBtn').onclick=()=>{$('#resetConfirm').hidden=false;$('#resetBtn').hidden=true};
   $('#resetNo').onclick=()=>{$('#resetConfirm').hidden=true;$('#resetBtn').hidden=false};
-  $('#resetYes').onclick=()=>{['ss-status','ss-recent','ss-arcade','ss-best2'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
-    statuses={};recent=[];about();toast('Progress reset')};
+  $('#resetYes').onclick=()=>{['ss-status','ss-recent','ss-arcade','ss-best2','ss-besttempo'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+    statuses={};recent=[];bestTempo={};about();toast('Progress reset')};
 }
 
 /* offline support: only on a real website, not inside previews */

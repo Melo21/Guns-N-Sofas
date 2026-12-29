@@ -66,6 +66,7 @@ function songView(id){
   <div class="facts"><div class="fact"><span class="eyebrow">Capo</span><b>${s.capo?'Fret '+s.capo:'None'}</b></div>
    <div class="fact"><span class="eyebrow">Sounds in</span><b>${s.key}</b></div>
    <div class="fact"><span class="eyebrow">Start at</span><b>${s.bpm[0]} bpm</b></div>
+   ${bestTempo[s.id]?`<div class="fact"><span class="eyebrow">Your best</span><b>${bestTempo[s.id]} bpm</b></div>`:''}
    <div class="fact"><span class="eyebrow">Record tempo</span><b>${s.bpm[1]?`~${s.bpm[1]} bpm <button class="usebpm" data-usebpm="${s.bpm[1]}">Use</button>`:'Match by ear'}</b></div></div>
   <div class="playbtns"><button class="btn bigplay" id="bigPlay">▶ Play along</button><button class="btn bigplay tvbtn" id="tvBtn">${ICON.tv} TV mode</button></div>
   <details class="howto"><summary>How to play it: ${s.skill}</summary><p>${s.tip}</p></details>
@@ -79,7 +80,7 @@ function songView(id){
    <button class="loopbtn" data-loop="${si}" aria-pressed="false">Loop this</button></div>
    <div class="bars">${sec.bars.map((b,bi)=>`<div class="bar" data-s="${si}" data-b="${bi}"><span class="cs">${b.map(c=>`<span>${c}</span>`).join('')}</span><span class="mini">${[...barPat(s,si,bi,bi===sec.bars.length-1)].map(d=>`<i class="${isSoft(d)?'soft':''}">${symOf(d)}</i>`).join('')}</span></div>`).join('')}</div></section>`}).join('')}
   <p class="muted small">Each box is one bar of four beats. Two chords in a box get two beats each.</p>`;
-  $('#player').hidden=false;resetNow();updateLoop();
+  $('#player').hidden=false;resetNow();updateLoop();coachReset();bindCoachControls();
   document.querySelectorAll('[data-hear]').forEach(b=>b.onclick=()=>hearPattern(s,+b.dataset.hear,b));
   document.querySelectorAll('[data-usebpm]').forEach(b=>b.onclick=()=>setBpm(+b.dataset.usebpm));
   $('#bigPlay').onclick=pvOpen;$('#tvBtn').onclick=tvOpen;

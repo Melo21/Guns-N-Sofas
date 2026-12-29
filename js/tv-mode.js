@@ -10,11 +10,11 @@ function tvBuild(){if(!TV.open)return;const s=P.song,fl=P.flat,L=fl.length*8;TV.
     fl.forEach((bar,bi)=>{const g0=off+bi*8,sec=s.sections[bar.si];
       bl+=`<span class="tvbl${bar.bi===0?' sec':''}" style="left:${g0*px}px">${bar.bi===0?sec.name:''}</span>`;
       for(let sl=0;sl<8;sl++){const g=g0+sl,c=chordAt(bar,sl);if(c!==run){flush(g);run=c;rs=g}
-        const d=bar.pat[sl];if(d!=='-')st+=`<span class="tvs ${clsOf(d)}" style="left:${g*px}px">${symOf(d)}</span>`}});
+        const d=bar.pat[sl];if(d!=='-')st+=`<span class="tvs ${clsOf(d)}" data-g="${g}" style="left:${g*px}px">${symOf(d)}</span>`}});
     flush(off+L)}
   $('#tvTrack').innerHTML=`<div class="tvl-bars">${bl}</div><div class="tvl-c">${ch}</div><div class="tvl-s">${st}</div>`;
 }
-function tvPos(){if(!P.playing||!TV.anchor)return 0;return TV.anchor.g+(ac().currentTime-TV.anchor.t)/(60/P.bpm/2)}
+function tvPos(){if(!TV.anchor)return P.offset*8;if(!P.playing)return TV.anchor.g;return TV.anchor.g+(ac().currentTime-TV.anchor.t)/(60/P.bpm/2)}
 function tvFrame(){if(!TV.open)return;let p=tvPos();if(p>=0)p=p%TV.L;
   $('#tvTrack').style.transform=`translateX(${TV.hitX-p*TV.px}px)`;
   const fl=Math.max(0,tvPos())%TV.L/TV.L;$('#tvProg').style.width=(fl*100).toFixed(2)+'%';
@@ -27,8 +27,8 @@ function tvSection(si,bi){const sec=P.song.sections[si],tags=feelTag(sec,P.song)
   $('#tvSec').textContent=sec.name+(tags.length?' · '+tags.join(' · '):'');$('#tvBar').textContent='Bar '+(bi+1)+' of '+sec.bars.length}
 function tvReset(){if(!TV.open)return;flatten();TV.anchor=null;tvBuild();const f=P.flat[0];
   $('#tvCount').hidden=true;tvSide(f.chords[0],0,0);tvSection(f.si,f.bi);$('#tvBpm').textContent=P.bpm;
-  $('#tvPlay').textContent=P.playing?'■ Stop':'▶ Play';$('#tvLoop').value=P.loop===null?'all':String(P.loop)}
-function tvShow(it){if(!TV.open)return;TV.anchor={g:it.step-8,t:it.t};
+  playLabels();coachPaint();$('#tvLoop').value=P.loop===null?'all':String(P.loop)}
+function tvShow(it){if(!TV.open)return;TV.anchor={g:it.step-8+P.offset*8,t:it.t};
   if(it.count){const n=Math.floor(it.slot/2)+1;$('#tvCount').hidden=false;$('#tvCount').textContent=n;
     const f=P.flat[0];$('#tvNext').textContent=f.chords[0];$('#tvNDiag').innerHTML=diagram(shapeOf(P.song,f.chords[0]));$('#tvIn').textContent='first chord';return}
   $('#tvCount').hidden=true;const bar=P.flat[it.bi];
@@ -45,13 +45,14 @@ function tvClose(){if(!TV.open)return;TV.open=false;cancelAnimationFrame(TV.raf)
 function tvLoopStep(d){const n=P.song.sections.length,opts=[null,...P.song.sections.map((_,i)=>i)];let i=opts.indexOf(P.loop);i=(i+d+opts.length)%opts.length;
   P.loop=opts[i];PV.lastSi=-1;updateLoop();if(P.playing){stop();start()}else resetNow()}
 function tvFull(){try{if(document.fullscreenElement)document.exitFullscreen();else{const r=$('#tv').requestFullscreen&&$('#tv').requestFullscreen();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
-$('#tvPlay').onclick=()=>{hearStop();P.playing?stop():start()};
+$('#tvPlay').onclick=togglePlay;$('#tvRestart').onclick=restart;
 $('#tvDown').onclick=()=>setBpm(P.bpm-5);$('#tvUp').onclick=()=>setBpm(P.bpm+5);
 $('#tvExit').onclick=tvClose;$('#tvFull').onclick=tvFull;
 $('#tvLoop').onchange=e=>{P.loop=e.target.value==='all'?null:+e.target.value;updateLoop();if(P.playing){stop();start()}else resetNow()};
 window.addEventListener('keydown',e=>{if(!TV.open)return;const k=e.key;
   if(e.target&&e.target.tagName==='SELECT'&&(k==='ArrowUp'||k==='ArrowDown'))return;
-  if(k===' '||k==='Enter'||k==='MediaPlayPause'){if(k==='Enter'&&e.target&&e.target.tagName==='BUTTON'&&e.target!==$('#tvPlay'))return;e.preventDefault();hearStop();P.playing?stop():start()}
+  if(k===' '||k==='Enter'||k==='MediaPlayPause'){if(k==='Enter'&&e.target&&e.target.tagName==='BUTTON'&&e.target!==$('#tvPlay'))return;e.preventDefault();togglePlay()}
+  else if(k==='r'||k==='R'){e.preventDefault();restart()}else if(k==='l'||k==='L'){e.preventDefault();toggleListen()}
   else if(k==='ArrowLeft'){e.preventDefault();setBpm(P.bpm-5)}else if(k==='ArrowRight'){e.preventDefault();setBpm(P.bpm+5)}
   else if(k==='ArrowUp'){e.preventDefault();tvLoopStep(-1)}else if(k==='ArrowDown'){e.preventDefault();tvLoopStep(1)}
   else if(k==='f'||k==='F'){tvFull()}else if(k==='Escape'||k==='Backspace'||k==='BrowserBack'){if(!document.fullscreenElement){e.preventDefault();tvClose()}}},true);
