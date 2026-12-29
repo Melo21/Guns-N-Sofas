@@ -39,7 +39,7 @@ function playLabels(){const on=P.playing,lbl=on?'Pause':P.paused?'Resume':'Play'
 function start(fromBi){const c=ac();if(c.state==='suspended')c.resume();flatten();P.offset=Math.min(fromBi||0,P.flat.length-1);
   if(!P.offset&&!P.paused)coachReset();P.paused=false;CO.expected=[];
   P.queue=[];P.step=0;P.next=c.currentTime+.08;P.playing=true;
-  P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);draw();playLabels();wakeOn()}
+  P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);draw();playLabels();wakeOn();autoListen()}
 function halt(){P.playing=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);lastVoices.forEach(g=>{try{g.gain.setTargetAtTime(0,ac().currentTime,.03)}catch(e){}});
   document.querySelectorAll('.slot.hit,.chord.on,.mini i.hit').forEach(e=>e.classList.remove('hit','on'))}
 function pause(){if(!P.playing)return;halt();P.paused=true;P.resumeBi=P.lastBi||0;playLabels();idleWake()}

@@ -70,6 +70,7 @@ function songView(id){
    <div class="fact"><span class="eyebrow">Start at</span><b>${s.bpm[0]} bpm</b></div>
    ${bestTempo[s.id]?`<div class="fact"><span class="eyebrow">Your best</span><b>${bestTempo[s.id]} bpm</b></div>`:''}
    <div class="fact"><span class="eyebrow">Record tempo</span><b>${s.bpm[1]?`~${s.bpm[1]} bpm <button class="usebpm" data-usebpm="${s.bpm[1]}">Use</button>`:'Match by ear'}</b></div></div>
+  ${(()=>{const R=GM.songs[s.id];return R&&R.tips&&R.tips.length?`<section class="lastrecap"><h3>From your last round</h3><ul>${R.tips.map(t=>`<li>${t}</li>`).join('')}</ul></section>`:''})()}
   <div class="playbtns"><button class="btn bigplay" id="bigPlay">${IC.play}Play along</button><button class="btn bigplay tvbtn" id="tvBtn">${ICON.tv} TV mode</button></div>
   <details class="howto"><summary>How to play it: ${s.skill}</summary><p>${s.tip}</p></details>
   ${patternCard(s)}

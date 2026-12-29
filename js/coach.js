@@ -10,7 +10,7 @@ const CO={
 };
 let MIC=null;
 let bestTempo=store.get('ss-besttempo',{});
-const newRound=()=>({beats:0,hits:0,ontime:0,checks:0,chordsOk:0,byChord:{}});
+const newRound=()=>({beats:0,hits:0,ontime:0,checks:0,chordsOk:0,byChord:{},log:[]});
 CO.r=newRound();
 
 function tempoCap(s){return s.bpm[1]||Math.min(200,s.bpm[0]+40)}
@@ -21,15 +21,15 @@ function coachText(){
   const parts=[];
   if(CO.speedup){const cap=tempoCap(P.song);
     parts.push(P.bpm>=cap?`Top speed: ${P.bpm} bpm`:`Round ${Math.min(CO.roundsHere+1,CO.every)} of ${CO.every} at ${P.bpm} bpm`)}
-  if(CO.listen){if(SC.score)parts.push(`${SC.score.toLocaleString()} pts${multNow()>1?' ×'+multNow():''}`);parts.push(CO.r.beats?`${Math.round(100*CO.r.ontime/CO.r.beats)}% on time`:'Listening…');if(CO.streak>=4)parts.push(`Streak ${CO.streak}`)}
+  if(CO.listen){if(SC.score)parts.push(`${SC.score.toLocaleString()} pts${multNow()>1?' ×'+multNow():''}`);parts.push(CO.r.beats?`${Math.round(100*CO.r.ontime/CO.r.beats)}% on time`:'Listening…');if(CO.streak>=4)parts.push(`Streak ${CO.streak}`)}else if(CO.want)parts.push('Listen starts when you press Play')
   else if(CO.last&&CO.last.timing!=null)parts.push(`Last round ${CO.last.timing}% on time`);
   return parts.join(' · ');
 }
 function coachPaint(){const t=coachText();['#coachStatus','#pvCoach','#tvCoach'].forEach(id=>{const el=document.querySelector(id);if(el)el.textContent=t});
-  document.querySelectorAll('[data-listen]').forEach(b=>{b.setAttribute('aria-pressed',CO.listen);b.classList.toggle('on',CO.listen)});
+  document.querySelectorAll('[data-listen]').forEach(b=>{b.setAttribute('aria-pressed',CO.listen||CO.want);b.classList.toggle('on',CO.listen||CO.want)});
   document.querySelectorAll('[data-speedup]').forEach(b=>{b.setAttribute('aria-pressed',CO.speedup);b.classList.toggle('on',CO.speedup)})}
 
-function coachReset(){CO.roundsHere=0;CO.r=newRound();CO.streak=0;CO.expected=[];CO.onsets=[];gameRoundReset();coachPaint()}
+function coachReset(){CO.roundsHere=0;CO.lastChord=null;CO.r=newRound();CO.streak=0;CO.expected=[];CO.onsets=[];gameRoundReset();coachPaint()}
 
 /* ---- called by the player each time the song (or looped section) wraps around ---- */
 function coachRound(){
@@ -61,7 +61,9 @@ function coachRound(){
 /* ---- the player tells the coach about each beat it schedules ---- */
 function coachExpect(t,slot,d,chord,g){
   if(!CO.listen||d==='-'||slot%2)return;  // judge strums on the beat; up-strums are not scored
-  CO.expected.push({t,chord,g,done:false});
+  const fb=P.flat.length?Math.floor(g/8)%P.flat.length:0,si=P.flat[fb]?P.flat[fb].si:0;
+  const from=CO.lastChord,change=from!=null&&from!==chord;CO.lastChord=chord;
+  CO.expected.push({t,chord,g,si,from:change?from:null,done:false});
 }
 
 /* ---- microphone ---- */
@@ -83,14 +85,20 @@ async function listenOn(){
   }catch(e){toast(e&&e.name==='NotAllowedError'?'Microphone access was blocked. Allow it in your browser settings to use Listen.':'Could not start the microphone on this device.');return false}
 }
 function listenOff(){if(!MIC)return;clearInterval(MIC.timer);try{MIC.stream.getTracks().forEach(t=>t.stop())}catch(e){}MIC=null}
-async function toggleListen(){
-  if(CO.listen){CO.listen=false;listenOff();coachPaint();toast('Listening off');return}
-  if(!(await listenOn()))return;
+/* Listen is a sticky setting: once on, every press of Play starts the mic during the count-in */
+CO.want=(()=>{try{return localStorage.getItem('ss-listen')==='1'}catch(e){return false}})();
+function saveListenPref(){try{localStorage.setItem('ss-listen',CO.want?'1':'0')}catch(e){}}
+async function enableListen(auto){
+  if(CO.listen)return true;
+  if(!(await listenOn())){if(auto){CO.want=false;saveListenPref();coachPaint()}return false}
   CO.listen=true;CO.offs=[];CO.expected=[];CO.onsets=[];CO.r=newRound();CO.streak=0;
-  const gs=$('#optStrum');if(gs&&gs.checked){gs.checked=false;toast('Listening. Guitar sound is off so I only hear you; the click keeps time.')}
-  else toast('Listening. Play along with the click.');
-  coachPaint();
-}
+  const gs=$('#optStrum');const muted=gs&&gs.checked;if(muted)gs.checked=false;
+  if(!auto)toast(muted?'Listen is on for every song. Guitar sound is off so I only hear you; the click keeps time.':'Listen is on for every song. Play along with the click.');
+  coachPaint();return true}
+async function toggleListen(){
+  if(CO.want||CO.listen){CO.want=false;saveListenPref();CO.listen=false;listenOff();coachPaint();toast('Listen is off');return}
+  CO.want=true;saveListenPref();await enableListen(false)}
+function autoListen(){if(CO.want&&!CO.listen&&P.song)enableListen(true)}
 
 /* detect strums from sudden jumps in loudness */
 function micPoll(){
@@ -115,9 +123,10 @@ function judge(now){
       const err=Math.abs(off-CO.lat),ok=err<0.075;
       CO.r.beats++;CO.r.hits++;if(ok){CO.r.ontime++;CO.streak++}else CO.streak=0;
       gameBeat(ok?'ok':'late');mark(best.g,ok?'ok':'late');
+      CO.r.log.push({si:best.si,chord:best.chord,from:best.from,k:ok?'ok':off-CO.lat<0?'early':'late'});
     }
   }
-  for(const x of CO.expected){if(!x.done&&now>x.t+CO.lat+W+0.03){x.done=true;CO.r.beats++;CO.streak=0;mark(x.g,'miss')}}
+  for(const x of CO.expected){if(!x.done&&now>x.t+CO.lat+W+0.03){x.done=true;CO.r.beats++;CO.streak=0;mark(x.g,'miss');CO.r.log.push({si:x.si,chord:x.chord,from:x.from,k:'miss'})}}
   CO.expected=CO.expected.filter(x=>!x.done||now-x.t<2);
   coachPaint();
 }
@@ -156,3 +165,33 @@ function bindCoachControls(){
     toast(CO.speedup?`Speed-up on: +5 bpm every ${CO.every} rounds`:'Speed-up off')});
   coachPaint();
 }
+
+/* ---- end-of-round recap: up to three things to work on, most useful first ---- */
+function roundRecap(r,s){
+  const L=r.log||[];if(L.length<8)return [];
+  const rate=a=>a.length?a.filter(x=>x.k==='ok').length/a.length:1,pc=x=>Math.round(100*x)+'%',all=rate(L),tips=[];
+  // weakest section
+  const secs={};L.forEach(x=>(secs[x.si]=secs[x.si]||[]).push(x));
+  const keys=Object.keys(secs).filter(k=>secs[k].length>=4);
+  if(keys.length>1){const w=keys.reduce((a,b)=>rate(secs[a])<=rate(secs[b])?a:b),wr=rate(secs[w]);
+    if(wr<0.8&&wr<=all-0.1)tips.push({w:1-wr,t:`<b>${s.sections[w].name}</b> was your toughest part (${pc(wr)} on time). Pick it in the section menu to loop just that part.`})}
+  // chord changes
+  const ch=L.filter(x=>x.from),st=L.filter(x=>!x.from);
+  if(ch.length>=3&&rate(ch)<=rate(st)-0.15){
+    const pairs={};ch.forEach(x=>{const k=x.from+' to '+x.chord;(pairs[k]=pairs[k]||[]).push(x)});
+    const wp=Object.keys(pairs).filter(k=>pairs[k].length>=2).sort((a,b)=>rate(pairs[a])-rate(pairs[b]))[0];
+    tips.push({w:rate(st)-rate(ch)+0.1,t:`<b>Chord changes</b> are slowing you down: ${pc(rate(ch))} on time right after a change, ${pc(rate(st))} otherwise.${wp?` Hardest switch: ${wp}. Drill it in Practice, Chord changes.`:''}`})}
+  // rushing or dragging
+  const off=L.filter(x=>x.k==='early'||x.k==='late'),early=off.filter(x=>x.k==='early').length;
+  if(off.length>=4&&off.length/L.length>=0.15){
+    if(early/off.length>=0.65)tips.push({w:off.length/L.length,t:`<b>You're rushing.</b> Most off-beat strums came early. Relax and let the click lead.`});
+    else if(early/off.length<=0.35)tips.push({w:off.length/L.length,t:`<b>You're dragging.</b> Most off-beat strums came late. Start moving to the next chord a little sooner.`})}
+  // strums not heard
+  const miss=L.filter(x=>x.k==='miss').length;
+  if(miss/L.length>=0.2)tips.push({w:miss/L.length,t:`<b>${miss} strums weren't heard.</b> Strum through all the strings, or move the phone closer to the guitar.`});
+  // chord sound
+  const bc=Object.entries(r.byChord||{}).filter(([c,v])=>v.n>=3&&v.ok/v.n<0.6).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n)[0];
+  if(bc)tips.push({w:0.3,t:`<b>${bc[0]}</b> didn't sound clean (${bc[1].ok} of ${bc[1].n}). Check your fingers against the chord diagram and let each string ring.`});
+  tips.sort((a,b)=>b.w-a.w);
+  if(!tips.length&&all>=0.9)tips.push({t:`<b>Clean round.</b> Ready for 5 bpm faster.`});
+  return tips.slice(0,3).map(x=>x.t)}

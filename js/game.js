@@ -85,7 +85,8 @@ function gameRound(r,sped){
     const newStars=whole?Math.max(0,stars-R.stars):0;
     if(whole){R.acc=Math.max(R.acc,comb);if(stars>R.stars)R.stars=stars;if(SC.score>R.score){R.score=SC.score;R.grade=grade}}
     if(newStars)xp+=30*newStars;if(stars>=3&&whole)missionProgress('stars3',1);
-    result={grade,stars,acc:Math.round(acc*100),ch:ch==null?null:Math.round(ch*100),score:SC.score,maxStreak:SC.maxStreak,whole,newBest:whole&&SC.score>=R.score&&SC.score>0};
+    const tips=roundRecap(r,s);R.tips=tips;R.tipsAt=Date.now();
+    result={tips,grade,stars,acc:Math.round(acc*100),ch:ch==null?null:Math.round(ch*100),score:SC.score,maxStreak:SC.maxStreak,whole,newBest:whole&&SC.score>=R.score&&SC.score>0};
   }
   saveGame();addXp(xp);showResults(result,xp,s);gameRoundReset();
 }
@@ -96,12 +97,13 @@ function showResults(res,xp,s){const el=$('#results');if(!el)return;
   el.innerHTML=res?`<button class="res-x" aria-label="Close">${IC.x}</button><div class="res-grade g-${res.grade}">${res.grade}</div>
     <div class="res-body"><b>${res.whole?'Round complete':'Section complete'}</b>${starsHtml(res.stars)}
     <span class="res-stats">${res.score.toLocaleString()} pts · ${res.acc}% on time${res.ch!=null?` · chords ${res.ch}%`:''} · best streak ${res.maxStreak}</span>
-    <span class="res-xp">+${xp} XP${res.newBest?' · New best score!':''}</span></div>`
+    <span class="res-xp">+${xp} XP${res.newBest?' · New best score!':''}</span></div>
+    ${res.tips&&res.tips.length?`<div class="res-tips"><b>Work on</b><ul>${res.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}`
    :`<button class="res-x" aria-label="Close">${IC.x}</button><div class="res-grade g-none">${IC.check}</div><div class="res-body"><b>Round complete</b>
     <span class="res-stats">${s.title} at ${P.bpm} bpm</span><span class="res-xp">+${xp} XP · Turn on Listen to earn stars</span></div>`;
   el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   el.querySelector('.res-x').onclick=()=>{el.classList.remove('show');el.hidden=true};
-  clearTimeout(resTimer);resTimer=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true},300)},7000)}
+  clearTimeout(resTimer);resTimer=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true},300)},res&&res.tips&&res.tips.length?20000:7000)}
 function celebrate(msg){const el=$('#celebrate');if(!el)return toast(msg);el.innerHTML=`<div class="cel-card"><span class="cel-burst" aria-hidden="true"></span><b>${msg}</b></div>`;
   el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true},400)},3200)}
 
