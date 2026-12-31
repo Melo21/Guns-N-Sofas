@@ -1,6 +1,6 @@
 /* ---------- app shell: navigation, page headers, toasts, recents, about, install ---------- */
 const APP_NAME="Guns N' Sofas";
-const APP_VERSION='1.1';
+const APP_VERSION='1.2';
 const REPO_URL='https://github.com/Melo21/guns-n-sofas';
 const ICON={
   songs:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
@@ -86,5 +86,11 @@ function about(){
 
 /* offline support: only on a real website, not inside previews */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude|anthropic/.test(location.hostname)){
-  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})});
+  // when a new version takes over, reload so it shows right away (but never in the middle of playing)
+  let swReloaded=false;const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadController||swReloaded)return;
+    const go=()=>{if(swReloaded)return;swReloaded=true;location.reload()};
+    if(typeof P!=='undefined'&&P.playing){toast('Update ready. It loads when you stop playing.');const iv=setInterval(()=>{if(!P.playing){clearInterval(iv);go()}},1000)}else go()})}
 renderShell();

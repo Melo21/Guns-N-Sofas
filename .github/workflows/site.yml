@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - name: Stamp the offline cache with this commit so installed apps update
-        run: sed -i "s/const VERSION = '[^']*';/const VERSION = 'gns-${GITHUB_SHA::7}';/" sw.js
+        run: sed -i "s/const VERSION = '[^']*';/const VERSION = 'gns-${GITHUB_SHA::7}';/" sw.js && sed -i "s/const APP_VERSION='\\([^']*\\)';/const APP_VERSION='\\1 (${GITHUB_SHA::7})';/" js/shell.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
