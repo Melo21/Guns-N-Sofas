@@ -8,6 +8,7 @@ window.STRUM_DATA.shapes = {
   "Asus4": "x00230",
   "Dsus2": "000233",
   "Dsus4/F#": "200033",
+  "D6add9/F#": "200200",
   "Dsus4/A": "x00233",
   "Dm": "xx0231",
   "E5": "022xxx",

@@ -17,7 +17,7 @@ window.STRUM_DATA.chapters = [
   {
     "n": 1,
     "name": "Open chord classics",
-    "blurb": "Your safe zone. 15 songs with no barres, easiest first."
+    "blurb": "Your safe zone. 22 songs with no barres, easiest first."
   },
   {
     "n": 2,
@@ -62,7 +62,8 @@ window.STRUM_DATA.chapters = [
 ];
 window.STRUM_DATA.steps = {
   "1": {
-    "2": "More classics · no capo needed"
+    "2": "More classics · no capo needed",
+    "3": "New: moody minor songs and slow ballads · no capo"
   },
   "2": {
     "1": "Step 1 · F with no barre",
@@ -367,6 +368,638 @@ window.STRUM_DATA.songs = [
     "sections": [
       {"name": "Verse and chorus", "repeat": 6, "vol": 1.05, "bars": [["D", "G"], ["A"]]},
       {"name": "Build-up", "repeat": 1, "strum": "D-D-D-D-", "vol": 1.2, "fill": "D-------", "bars": [["A"], ["A"], ["A"], ["A"]]}
+    ]
+  },
+  {
+    "id": "a-horse-with-no-name",
+    "title": "A Horse with No Name",
+    "artist": "America",
+    "chapter": 1,
+    "level": "easy",
+    "key": "Em",
+    "capo": 0,
+    "bpm": [
+      100,
+      122
+    ],
+    "strum": "D-DU-UDU",
+    "skill": "Two chords, one groove",
+    "tip": "The whole song swaps between Em and D6add9/F#. For D6add9/F#, put one finger on the 2nd fret of the thick E string and one on the 2nd fret of the G string, and let every other string ring open. The chords are easy, so put all your attention on a loose, steady strum.",
+    "step": 3,
+    "sections": [
+      {
+        "name": "Intro",
+        "repeat": 2,
+        "strum": "D-DU-UDU",
+        "vol": 0.9,
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "D6add9/F#"
+          ]
+        ]
+      },
+      {
+        "name": "Verse",
+        "repeat": 4,
+        "strum": "D-DU-UDU",
+        "vol": 0.8,
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "D6add9/F#"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 4,
+        "strum": "D-DUDUDU",
+        "vol": 1.1,
+        "fill": "D-DU-UD-",
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "D6add9/F#"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mad-world",
+    "title": "Mad World",
+    "artist": "Gary Jules",
+    "chapter": 1,
+    "level": "easy",
+    "key": "Em (the record is a half step higher)",
+    "capo": 0,
+    "bpm": [
+      80,
+      90
+    ],
+    "strum": "D---D-DU",
+    "skill": "Quiet, even strumming",
+    "tip": "Four chords in the verse (Em, G, D, A) and just two in the chorus (Em and A). Play softly and evenly; the song is all mood. The record sounds a half step higher. With a capo on fret 1 you can match it exactly.",
+    "step": 3,
+    "sections": [
+      {
+        "name": "Intro",
+        "repeat": 2,
+        "strum": "D-------",
+        "vol": 0.6,
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "A"
+          ]
+        ]
+      },
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D---D-DU",
+        "vol": 0.7,
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "A"
+          ]
+        ]
+      },
+      {
+        "name": "Pre-chorus",
+        "repeat": 2,
+        "strum": "D---D-DU",
+        "vol": 0.85,
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "A"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 2,
+        "strum": "D-D-D-DU",
+        "vol": 1.0,
+        "fill": "D-------",
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "A"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "boulevard-of-broken-dreams",
+    "title": "Boulevard of Broken Dreams",
+    "artist": "Green Day",
+    "chapter": 1,
+    "level": "easy",
+    "key": "Em (the record is tuned a half step lower)",
+    "capo": 0,
+    "bpm": [
+      70,
+      83
+    ],
+    "strum": "D-DU-UDU",
+    "skill": "Palm-muted verse, open chorus",
+    "tip": "If you like Zombie, start here: the same dark Em feel with a steady drive. The verse loops Em, G, D, A. Rest the side of your strumming hand lightly on the strings near the bridge for a muted verse, then lift it off and strum open for the chorus (C, G, D, Em).",
+    "step": 3,
+    "sections": [
+      {
+        "name": "Intro",
+        "repeat": 2,
+        "strum": "D-DU-UDU",
+        "vol": 0.9,
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "A"
+          ]
+        ]
+      },
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D-DU-UDU",
+        "vol": 0.75,
+        "pm": true,
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "A"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 2,
+        "strum": "D-DUDUDU",
+        "vol": 1.2,
+        "fill": "D-D-D-D-",
+        "bars": [
+          [
+            "C"
+          ],
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "Em"
+          ]
+        ]
+      },
+      {
+        "name": "Outro",
+        "repeat": 1,
+        "strum": "D-DU-UDU",
+        "vol": 0.9,
+        "fill": "D-------",
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "A"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wonderful-tonight",
+    "title": "Wonderful Tonight",
+    "artist": "Eric Clapton",
+    "chapter": 1,
+    "level": "easy",
+    "key": "G",
+    "capo": 0,
+    "bpm": [
+      70,
+      96
+    ],
+    "strum": "D---D-DU",
+    "skill": "Slow, smooth changes",
+    "tip": "A slow ballad built on G, D, C, and D again. The slow tempo gives you time to land each change cleanly. Aim for no gap at all between chords.",
+    "step": 3,
+    "sections": [
+      {
+        "name": "Intro",
+        "repeat": 2,
+        "strum": "D---D-DU",
+        "vol": 0.8,
+        "bars": [
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ]
+      },
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D---D-DU",
+        "vol": 0.85,
+        "bars": [
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ]
+        ]
+      },
+      {
+        "name": "Bridge",
+        "repeat": 1,
+        "strum": "D---D-DU",
+        "vol": 1.0,
+        "fill": "D-------",
+        "bars": [
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "Em"
+          ],
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "G"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wish-you-were-here",
+    "title": "Wish You Were Here",
+    "artist": "Pink Floyd",
+    "chapter": 1,
+    "level": "medium",
+    "key": "G",
+    "capo": 0,
+    "bpm": [
+      60,
+      61
+    ],
+    "strum": "D-DU-UDU",
+    "skill": "Em7 and A7sus4 from Wonderwall",
+    "tip": "The intro uses the Em7 and A7sus4 shapes from Wonderwall, so your ring and pinky can stay anchored. The verse moves through C, D, Am, and G. Keep the strum light so it sounds like the record.",
+    "step": 3,
+    "sections": [
+      {
+        "name": "Intro",
+        "repeat": 1,
+        "strum": "D-DU-UDU",
+        "vol": 0.85,
+        "bars": [
+          [
+            "Em7"
+          ],
+          [
+            "G"
+          ],
+          [
+            "Em7"
+          ],
+          [
+            "G"
+          ],
+          [
+            "Em7"
+          ],
+          [
+            "A7sus4"
+          ],
+          [
+            "Em7"
+          ],
+          [
+            "A7sus4"
+          ],
+          [
+            "G"
+          ]
+        ]
+      },
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D-DU-UDU",
+        "vol": 0.9,
+        "bars": [
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "Am"
+          ],
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "C"
+          ],
+          [
+            "Am"
+          ],
+          [
+            "G"
+          ]
+        ]
+      },
+      {
+        "name": "Interlude",
+        "repeat": 1,
+        "strum": "D-DU-UDU",
+        "vol": 0.9,
+        "fill": "D-------",
+        "bars": [
+          [
+            "Em7"
+          ],
+          [
+            "G"
+          ],
+          [
+            "Em7"
+          ],
+          [
+            "G"
+          ],
+          [
+            "Em7"
+          ],
+          [
+            "A7sus4"
+          ],
+          [
+            "Em7"
+          ],
+          [
+            "A7sus4"
+          ],
+          [
+            "G"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "count-on-me",
+    "title": "Count on Me",
+    "artist": "Bruno Mars",
+    "chapter": 1,
+    "level": "easy",
+    "key": "C",
+    "capo": 0,
+    "bpm": [
+      80,
+      89
+    ],
+    "strum": "D-DU-UDU",
+    "skill": "Island strum with Fmaj7",
+    "tip": "A sunny four-chord verse (C, Em, Am, G) and a chorus that adds Fmaj7, an F you play without a barre: xx3210. It is played on ukulele on the record, so keep the strum bouncy and light.",
+    "step": 3,
+    "sections": [
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D-DU-UDU",
+        "vol": 0.85,
+        "bars": [
+          [
+            "C"
+          ],
+          [
+            "Em"
+          ],
+          [
+            "Am"
+          ],
+          [
+            "G"
+          ]
+        ]
+      },
+      {
+        "name": "Pre-chorus",
+        "repeat": 1,
+        "strum": "D-DU-UDU",
+        "vol": 0.95,
+        "bars": [
+          [
+            "Dm"
+          ],
+          [
+            "Em"
+          ],
+          [
+            "Fmaj7"
+          ],
+          [
+            "G"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 2,
+        "strum": "D-DUDUDU",
+        "vol": 1.1,
+        "fill": "D-D-D---",
+        "bars": [
+          [
+            "C"
+          ],
+          [
+            "Em"
+          ],
+          [
+            "Am"
+          ],
+          [
+            "G"
+          ],
+          [
+            "Fmaj7"
+          ],
+          [
+            "G"
+          ],
+          [
+            "C"
+          ],
+          [
+            "C"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "viva-la-vida",
+    "title": "Viva la Vida",
+    "artist": "Coldplay",
+    "chapter": 1,
+    "level": "easy",
+    "key": "C (the record is a half step higher)",
+    "capo": 0,
+    "bpm": [
+      110,
+      138
+    ],
+    "strum": "DDDDDDDD",
+    "skill": "Steady eighth-note downstrokes",
+    "tip": "The same four chords all the way through: C, D, G, Em. The famous string part is straight eighth notes, so strum all downstrokes and keep them perfectly even. With a capo on fret 1 you match the record.",
+    "step": 3,
+    "sections": [
+      {
+        "name": "Intro",
+        "repeat": 2,
+        "strum": "DDDDDDDD",
+        "vol": 0.9,
+        "bars": [
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "G"
+          ],
+          [
+            "Em"
+          ]
+        ]
+      },
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D-D-D-D-",
+        "vol": 0.8,
+        "bars": [
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "G"
+          ],
+          [
+            "Em"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 2,
+        "strum": "DDDDDDDD",
+        "vol": 1.2,
+        "fill": "D-D-D-D-",
+        "bars": [
+          [
+            "C"
+          ],
+          [
+            "D"
+          ],
+          [
+            "G"
+          ],
+          [
+            "Em"
+          ]
+        ]
+      }
     ]
   },
   {
