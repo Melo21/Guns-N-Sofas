@@ -21,11 +21,11 @@ function coachText(){
   const parts=[];
   if(CO.speedup){const cap=tempoCap(P.song);
     parts.push(P.bpm>=cap?`Top speed: ${P.bpm} bpm`:`Round ${Math.min(CO.roundsHere+1,CO.every)} of ${CO.every} at ${P.bpm} bpm`)}
-  if(CO.listen){if(SC.score)parts.push(`${SC.score.toLocaleString()} pts${multNow()>1?' ×'+multNow():''}`);parts.push(CO.r.beats?`${Math.round(100*CO.r.ontime/CO.r.beats)}% on time`:'Listening…');if(CO.streak>=4)parts.push(`Streak ${CO.streak}`)}else if(CO.want)parts.push('Listen starts when you press Play')
+  if(CO.listen){if(SC.score)parts.push(`${SC.score.toLocaleString()} pts${multNow()>1?' ×'+multNow():''}`);if(CO.r.beats)parts.push(`${Math.round(100*CO.r.ontime/CO.r.beats)}% on time`);if(CO.streak>=4)parts.push(`Streak ${CO.streak}`)}
   else if(CO.last&&CO.last.timing!=null)parts.push(`Last round ${CO.last.timing}% on time`);
   return parts.join(' · ');
 }
-function coachPaint(){const t=coachText();['#coachStatus','#pvCoach','#tvCoach'].forEach(id=>{const el=document.querySelector(id);if(el)el.textContent=t});
+function coachPaint(){const t=coachText();paintMic();['#coachStatus','#pvCoach','#tvCoach'].forEach(id=>{const el=document.querySelector(id);if(el)el.textContent=t});
   document.querySelectorAll('[data-listen]').forEach(b=>{b.setAttribute('aria-pressed',CO.listen||CO.want);b.classList.toggle('on',CO.listen||CO.want)});
   document.querySelectorAll('[data-speedup]').forEach(b=>{b.setAttribute('aria-pressed',CO.speedup);b.classList.toggle('on',CO.speedup)})}
 
@@ -60,7 +60,7 @@ function coachRound(){
 
 /* ---- the player tells the coach about each beat it schedules ---- */
 function coachExpect(t,slot,d,chord,g){
-  if(!CO.listen||d==='-'||slot%2)return;  // judge strums on the beat; up-strums are not scored
+  if(!CO.listen||d==='-')return;  // every strum in the pattern is judged, down and up, for the whole song
   const fb=P.flat.length?Math.floor(g/8)%P.flat.length:0,si=P.flat[fb]?P.flat[fb].si:0;
   const from=CO.lastChord,change=from!=null&&from!==chord;CO.lastChord=chord;
   CO.expected.push({t,chord,g,si,from:change?from:null,done:false});
@@ -74,17 +74,19 @@ async function listenOn(){
     const c=ac();if(c.state==='suspended')await c.resume();
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
     const src=c.createMediaStreamSource(stream);
-    const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=70;
-    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;  // keeps the click out of strum detection
-    const an=c.createAnalyser();an.fftSize=512;
+    // strum detection listens for the pick attack: a burst of 2 to 6 kHz, well above the 1050 and 1600 Hz click tones
+    const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=2000;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6000;
+    const an=c.createAnalyser();an.fftSize=256;
     const ch=c.createAnalyser();ch.fftSize=8192;ch.smoothingTimeConstant=0;
     const mute=c.createGain();mute.gain.value=0;
     src.connect(hp).connect(lp).connect(an);src.connect(ch);an.connect(mute);ch.connect(mute);mute.connect(c.destination);
-    MIC={stream,an,ch,buf:new Float32Array(an.fftSize),freq:new Float32Array(ch.frequencyBinCount),noise:0.004,prev:0,lastOn:0,timer:setInterval(micPoll,8)};
+    MIC={stream,an,ch,buf:new Float32Array(an.fftSize),hist:[],noise:0,prev:0,armed:true,lastOn:0,level:0,
+      freq:new Float32Array(ch.frequencyBinCount),timer:setInterval(micPoll,8)};
     return true;
   }catch(e){toast(e&&e.name==='NotAllowedError'?'Microphone access was blocked. Allow it in your browser settings to use Listen.':'Could not start the microphone on this device.');return false}
 }
-function listenOff(){if(!MIC)return;clearInterval(MIC.timer);try{MIC.stream.getTracks().forEach(t=>t.stop())}catch(e){}MIC=null}
+function listenOff(){if(!MIC)return;clearInterval(MIC.timer);try{MIC.stream.getTracks().forEach(t=>t.stop())}catch(e){}MIC=null;paintMic()}
 /* Listen is a sticky setting: once on, every press of Play starts the mic during the count-in */
 CO.want=(()=>{try{return localStorage.getItem('ss-listen')==='1'}catch(e){return false}})();
 function saveListenPref(){try{localStorage.setItem('ss-listen',CO.want?'1':'0')}catch(e){}}
@@ -100,14 +102,18 @@ async function toggleListen(){
   CO.want=true;saveListenPref();await enableListen(false)}
 function autoListen(){if(CO.want&&!CO.listen&&P.song)enableListen(true)}
 
-/* detect strums from sudden jumps in loudness */
+/* detect strums from the pick attack: the 2 to 6 kHz level jumps well above where it was 40 ms ago.
+   This works even while the last chord is still ringing, so fast strumming and up-strums are heard. */
 function micPoll(){
-  if(!MIC)return;const c=ac(),b=MIC.buf;MIC.an.getFloatTimeDomainData(b);
-  let e=0;for(let i=0;i<b.length;i++)e+=b[i]*b[i];const rms=Math.sqrt(e/b.length),now=c.currentTime;
-  const isOnset=rms>Math.max(0.012,MIC.noise*4)&&rms>MIC.prev*1.6&&now-MIC.lastOn>0.09;
-  if(isOnset){MIC.lastOn=now;const t=now-(MIC.an.fftSize/c.sampleRate)/2;CO.onsets.push(t);setTimeout(()=>chordCheck(t),140)}
-  else MIC.noise=MIC.noise*0.97+rms*0.03;
-  MIC.prev=rms;
+  if(!MIC)return;const c=ac(),now=c.currentTime,b=MIC.buf;MIC.an.getFloatTimeDomainData(b);
+  let e2=0;for(let i=0;i<b.length;i++)e2+=b[i]*b[i];const e=Math.sqrt(e2/b.length);
+  const h=MIC.hist,base=h.length?Math.min(...h.slice(-5)):e;
+  MIC.noise=!MIC.noise?e:(e<MIC.noise?e:MIC.noise*1.0005);       // quiet-room level, rises slowly
+  if(e>base*1.55&&e>MIC.noise*3&&e>2e-4&&MIC.armed&&now-MIC.lastOn>0.07){
+    MIC.lastOn=now;MIC.armed=false;const t=now-(b.length/c.sampleRate)/2;CO.onsets.push(t);setTimeout(()=>chordCheck(t),140);micFlash()}
+  if(e<MIC.prev)MIC.armed=true;
+  MIC.prev=e;h.push(e);if(h.length>20)h.shift();
+  MIC.level=Math.max(MIC.noise?Math.min(1,Math.max(0,20*Math.log10(e/MIC.noise)/30)):0,MIC.level*0.92);
   if(P.playing&&CO.listen)judge(now);
 }
 
@@ -195,3 +201,13 @@ function roundRecap(r,s){
   tips.sort((a,b)=>b.w-a.w);
   if(!tips.length&&all>=0.9)tips.push({t:`<b>Clean round.</b> Ready for 5 bpm faster.`});
   return tips.slice(0,3).map(x=>x.t)}
+
+/* ---- the on-air light: shows when the mic is on, how loud it hears you, and flashes on every strum it catches ---- */
+let micRaf=0;
+function paintMic(){const live=!!(CO.listen&&MIC),show=live||CO.want;
+  document.querySelectorAll('.micbadge').forEach(el=>{el.hidden=!show;el.classList.toggle('live',live);
+    el.querySelector('.mtxt').textContent=live?'Listening':'Mic starts when you press Play'});
+  document.body.classList.toggle('mic-live',live);
+  cancelAnimationFrame(micRaf);if(live){const loop=()=>{if(!MIC){paintMic();return}
+    const v=Math.round(MIC.level*100);document.querySelectorAll('.micbadge .mmeter i').forEach(i=>i.style.width=v+'%');micRaf=requestAnimationFrame(loop)};loop()}}
+function micFlash(){document.querySelectorAll('.micbadge .mdot').forEach(d=>{d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit')})}

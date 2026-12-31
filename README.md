@@ -34,8 +34,10 @@ guitar sound, and TV mode turns any screen into a scrolling chord highway you ca
 - **Missions and levels:** three daily missions, XP for every round, a practice-day streak, and player levels
   that unlock new venues for the play-along backdrop, from the Living Room to the Arena.
 - **Speed-up mode:** adds 5 bpm after every 3 rounds, up to the record tempo.
-- **Listen mode:** uses your microphone to score your timing and chords each round, marks each strum
-  on the TV highway, tracks your streak, and only speeds up when you play cleanly.
+- **Listen mode:** uses your microphone to score every strum in the pattern, down and up, for the whole song.
+  It hears the pick attack, so strums over a ringing chord still count. A red on-air light with a level meter
+  shows when the mic is on and flashes on every strum it hears. It marks each strum on the TV highway, tracks
+  your streak, and only speeds up when you play cleanly.
 - **Easier shapes for barre chords.** Barre songs can switch between a simpler shape and the full barre.
 - **Big view for phones** and **TV mode** for big screens, with the current and next chord shapes, a beat
   countdown to the next change, and keyboard or TV remote controls. The screen stays awake while you play.

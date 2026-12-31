@@ -44,7 +44,7 @@
       <label><input type="checkbox" id="optClick" checked> Click</label>
       <span id="loopLabel">Looping: whole song</span>
     </div>
-    <div class="coachrow"><button class="chip" data-speedup aria-pressed="false"><i data-ic="speed"></i>Speed up</button><button class="chip" data-listen aria-pressed="false"><i data-ic="mic"></i>Listen</button><span class="coach" id="coachStatus" aria-live="polite"></span></div>
+    <div class="coachrow"><button class="chip" data-speedup aria-pressed="false"><i data-ic="speed"></i>Speed up</button><button class="chip" data-listen aria-pressed="false"><i data-ic="mic"></i>Listen</button><span class="micbadge" hidden><i class="mdot"></i><span class="mmeter"><i></i></span><span class="mtxt">Listening</span></span><span class="coach" id="coachStatus" aria-live="polite"></span></div>
   </div>
 </div>
 <div class="pv" id="pv" hidden role="dialog" aria-label="Play-along view">
@@ -54,7 +54,7 @@
     <div class="pv-next"><span class="pv-label">Next</span><span class="pv-nchord" id="pvNext"></span><span class="pv-in" id="pvIn"></span><div class="pv-ndiag" id="pvNDiag"></div></div>
   </div>
   <div class="pv-strum" id="pvStrum"></div>
-  <div class="coachrow pv-coachrow"><span class="judge-dot" id="pvJudge" aria-hidden="true"></span><span class="coach" id="pvCoach" aria-live="polite"></span><button class="chip" data-speedup aria-pressed="false"><i data-ic="speed"></i>Speed up</button><button class="chip" data-listen aria-pressed="false"><i data-ic="mic"></i>Listen</button></div>
+  <div class="coachrow pv-coachrow"><span class="judge-dot" id="pvJudge" aria-hidden="true"></span><span class="micbadge" hidden><i class="mdot"></i><span class="mmeter"><i></i></span><span class="mtxt">Listening</span></span><span class="coach" id="pvCoach" aria-live="polite"></span><button class="chip" data-speedup aria-pressed="false"><i data-ic="speed"></i>Speed up</button><button class="chip" data-listen aria-pressed="false"><i data-ic="mic"></i>Listen</button></div>
   <div class="pv-bars" id="pvBars"></div>
   <div class="pv-ctrl">
     <div class="bpm"><button id="pvDown" aria-label="Slower">−</button><output><span id="pvBpm">80</span> bpm</output><button id="pvUp" aria-label="Faster">+</button></div>
@@ -79,7 +79,7 @@
     <span class="tv-tempo"><button class="tv-btn" id="tvDown" aria-label="Slower">−</button><b><span id="tvBpm">80</span> bpm</b><button class="tv-btn" id="tvUp" aria-label="Faster">+</button></span>
     <select class="tv-btn" id="tvLoop" aria-label="What to play"></select>
     <button class="tv-btn chip" data-speedup aria-pressed="false"><i data-ic="speed"></i>Speed up</button><button class="tv-btn chip" data-listen aria-pressed="false"><i data-ic="mic"></i>Listen</button>
-    <span class="tv-coach" id="tvCoach" aria-live="polite"></span>
+    <span class="micbadge" hidden><i class="mdot"></i><span class="mmeter"><i></i></span><span class="mtxt">Listening</span></span><span class="tv-coach" id="tvCoach" aria-live="polite"></span>
     <span class="tv-keys"><kbd>Space</kbd> pause <kbd>R</kbd> restart <kbd>L</kbd> listen <kbd>← →</kbd> tempo <kbd>F</kbd> full screen <kbd>Esc</kbd> exit</span>
   </div>
 </div>

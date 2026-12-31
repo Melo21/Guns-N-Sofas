@@ -639,3 +639,21 @@ body::before{background:var(--tolex)}
 .res-tips li::marker,.lastrecap li::marker{color:var(--gold)}
 .lastrecap{margin:14px 0 0;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:0 8px 8px 0;font-size:.92rem;line-height:1.45}
 .lastrecap h3{margin:0}
+
+/* on-air light for Listen */
+.micbadge{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 8px;border-radius:6px;font-size:.8rem;font-weight:700;
+  background:var(--surface2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.micbadge[hidden]{display:none}
+.mdot{width:10px;height:10px;border-radius:50%;background:#6b5a4c;flex:0 0 auto}
+.mmeter{display:none;width:44px;height:6px;border-radius:1px;background:rgb(0 0 0 / .25);overflow:hidden}
+.mmeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9bbf6a,#e0c25a 65%,#e3735a)}
+.micbadge.live{color:var(--ink);border-color:color-mix(in srgb,#e3473a 55%,var(--line));background:color-mix(in srgb,#e3473a 10%,var(--surface))}
+.micbadge.live .mdot{background:#e3473a;box-shadow:0 0 0 3px rgb(227 71 58 / .18)}
+.micbadge.live .mmeter{display:block}
+.mdot.hit{animation:mhit .35s ease-out}
+@keyframes mhit{0%{background:#fff;box-shadow:0 0 0 2px #fff,0 0 14px 6px rgb(255 120 90 / .9)}100%{background:#e3473a;box-shadow:0 0 0 3px rgb(227 71 58 / .18)}}
+.coachrow{flex-wrap:wrap}
+#tv .micbadge,.tv .micbadge{font-size:clamp(14px,1.4vw,28px);padding:.3em .7em;gap:.5em}
+#tv .mdot{width:.8em;height:.8em}#tv .mmeter{width:4em;height:.4em}
+@media (prefers-reduced-motion:reduce){.mdot.hit{animation:none}}
+#tv .micbadge .mtxt{font-size:inherit}
