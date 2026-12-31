@@ -93,17 +93,20 @@ function gameRound(r,sped){
 
 /* ---- results card ---- */
 let resTimer=0;
-function showResults(res,xp,s){const el=$('#results');if(!el)return;
+function showResults(res,xp,s){const el=$('#results');if(!el)return;if(res&&!res.whole)return;   // section loops keep playing; the status line has the numbers
   el.innerHTML=res?`<button class="res-x" aria-label="Close">${IC.x}</button><div class="res-grade g-${res.grade}">${res.grade}</div>
     <div class="res-body"><b>${res.whole?'Round complete':'Section complete'}</b>${starsHtml(res.stars)}
     <span class="res-stats">${res.score.toLocaleString()} pts · ${res.acc}% on time${res.ch!=null?` · chords ${res.ch}%`:''} · best streak ${res.maxStreak}</span>
     <span class="res-xp">+${xp} XP${res.newBest?' · New best score!':''}</span></div>
-    ${res.tips&&res.tips.length?`<div class="res-tips"><b>Work on</b><ul>${res.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}`
+    ${res.tips&&res.tips.length?`<div class="res-tips"><b>Work on</b><ul>${res.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}
+    <div class="res-actions"><button class="btn res-again">${IC.restart}Play again at ${P.bpm} bpm</button></div>`
    :`<button class="res-x" aria-label="Close">${IC.x}</button><div class="res-grade g-none">${IC.check}</div><div class="res-body"><b>Round complete</b>
-    <span class="res-stats">${s.title} at ${P.bpm} bpm</span><span class="res-xp">+${xp} XP · Turn on Listen to earn stars</span></div>`;
+    <span class="res-stats">${s.title} at ${P.bpm} bpm</span><span class="res-xp">+${xp} XP · Turn on Listen to earn stars</span></div>
+    <div class="res-actions"><button class="btn res-again">${IC.restart}Play again at ${P.bpm} bpm</button></div>`;
   el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
   el.querySelector('.res-x').onclick=()=>{el.classList.remove('show');el.hidden=true};
-  clearTimeout(resTimer);resTimer=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true},300)},res&&res.tips&&res.tips.length?20000:7000)}
+  const ag=el.querySelector('.res-again');if(ag){ag.onclick=()=>{el.classList.remove('show');el.hidden=true;start(0)};setTimeout(()=>{try{ag.focus({preventScroll:true})}catch(e){}},50)}
+  clearTimeout(resTimer)}   // stays up until you close it or play again
 function celebrate(msg){const el=$('#celebrate');if(!el)return toast(msg);el.innerHTML=`<div class="cel-card"><span class="cel-burst" aria-hidden="true"></span><b>${msg}</b></div>`;
   el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true},400)},3200)}
 

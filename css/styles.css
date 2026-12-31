@@ -657,3 +657,58 @@ body::before{background:var(--tolex)}
 #tv .mdot{width:.8em;height:.8em}#tv .mmeter{width:4em;height:.4em}
 @media (prefers-reduced-motion:reduce){.mdot.hit{animation:none}}
 #tv .micbadge .mtxt{font-size:inherit}
+
+.res-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+.res-again{min-height:44px;padding:0 16px}
+.res-again .ic{width:1em;height:1em}
+
+/* ---------- phones in landscape: short screens ---------- */
+@media (orientation:landscape) and (max-height:520px){
+  .appbar-in{min-height:46px}
+  .brand span{font-size:1.4rem}.brand svg{width:24px;height:24px}
+  /* player bar: transport and strum row side by side, toggles and coach row side by side */
+  .player{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+  .player-in{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;row-gap:6px;align-items:center;
+    padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .player-in>.prow{grid-column:1}.player-in>#strumRow{grid-column:2}
+  .player-in>.toggles{grid-column:1;font-size:.85rem}.player-in>.coachrow{grid-column:2}
+  .play{width:46px;height:46px}.restart{width:38px;height:38px}
+  .slot{padding:1px 0;font-size:.9rem}.slot small{font-size:.65rem}
+  .coachrow .chip{padding:4px 10px;font-size:.85rem}
+  .wrap{padding-bottom:150px}
+  /* big view: smaller diagrams so nothing is cut off, chord list hidden */
+  .pv{gap:6px;padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+  .pv-bars{display:none}
+  .pv-label{display:none}
+  .pv-chord{font-size:min(17vh,14vw)}
+  .pv-diag svg{height:min(19vh,30vw)}
+  .pv-nchord{font-size:min(11vh,9vw)}
+  .pv-ndiag svg{height:min(10vh,20vw)}
+  .pv-now,.pv-next{padding:6px 10px}
+  .pv-play{width:56px;height:56px}.pv-restart{width:42px;height:42px}
+  .pv-strum .pvs{padding:2px 0}
+  /* TV mode on a phone: hide keyboard hints, fit the chord panels */
+  #tv .tv-keys{display:none}
+  #tv .tv-title b{font-size:1.5em}
+  #tv .tv-lab{display:none}
+  #tvNow{font-size:min(15vh,9vw)}
+  #tvDiag svg{height:min(17vh,12vw)}
+  #tvNext{font-size:min(9vh,6vw)}
+  #tvNDiag svg{height:min(9vh,7vw)}
+  #tv .tv-bottom{gap:6px}
+  #tv .tv-btn{padding:.3em .7em}
+  #tv .micbadge .mmeter{display:none}
+  /* results card: fits the screen and scrolls if it has to */
+  .results,.tv .results,.pv-lock .results{top:8px;bottom:auto;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;width:min(560px,calc(100vw - 24px))}
+}
+
+/* preview button on the album art in song lists */
+.songrow{position:relative}
+.songrow>.song,.songrow>.tvpick{width:100%}
+.prev{position:absolute;z-index:2;left:11px;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:3px;border:none;padding:0;
+  display:flex;align-items:center;justify-content:center;background:rgb(0 0 0 / .38);color:#fff;opacity:.92;cursor:pointer}
+.prev .ic{width:22px;height:22px;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .6))}
+.prev:hover{background:rgb(0 0 0 / .55)}
+.prev.on{background:color-mix(in srgb,var(--gold) 70%,transparent);color:var(--tolex);box-shadow:0 0 0 2px var(--gold)}
+.prev:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tvrow .prev{width:64px;height:64px;left:16px}

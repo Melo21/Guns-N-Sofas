@@ -10,7 +10,7 @@ function tick(){const c=ac();const dur=60/P.bpm/2;
     if(slot%2===0&&(count||$('#optClick').checked))click(P.next,slot===0);   // the count-in always clicks so you know when to start
     let item={t:P.next,slot,count,step};
     if(!count){const n=Math.floor((step-8)/8)+P.offset,bi=n%P.flat.length,bar=P.flat[bi],ch=chordAt(bar,slot),d=bar.pat[slot];
-      if(slot===0&&bi===0&&step>8)coachRound();
+      if(slot===0&&bi===0&&step>8){if(P.loop===null){endOfSong(P.next);return}coachRound()}
       item.bi=bi;item.chord=ch;coachExpect(P.next,slot,d,ch,n*8+slot);
       if(d!=='-'&&$('#optStrum').checked)stroke(feel(P.next,slot),shapeOf(P.song,ch),P.song.capo,d,{chop:P.song.chop,pm:pmAt(P.song,bar.si),vol:bar.vol*ACC[slot]})}
     P.queue.push(item);P.next+=dur;P.step++}}
@@ -36,11 +36,15 @@ function playLabels(){const on=P.playing,lbl=on?'Pause':P.paused?'Resume':'Play'
   $('#playBtn').innerHTML=on?IC.pause:IC.play;$('#playBtn').setAttribute('aria-label',lbl);
   const pv=$('#pvPlay');if(pv){pv.innerHTML=on?IC.pause:IC.play;pv.setAttribute('aria-label',lbl)}
   const tv=$('#tvPlay');if(tv)tv.innerHTML=on?IC.pause+'Pause':IC.play+(P.paused?'Resume':'Play')}
-function start(fromBi){const c=ac();if(c.state==='suspended')c.resume();const resuming=P.paused;flatten();P.offset=Math.min(fromBi||0,P.flat.length-1);
+/* the song finished: stop scheduling, give the last strums time to be heard and scored, then stop and show results */
+function endOfSong(tEnd){clearInterval(P.timer);P.ending=true;
+  const wait=Math.max(0,tEnd-ac().currentTime)+(CO.listen?CO.lat+0.25:0.1);
+  P.endTimer=setTimeout(()=>{if(!P.ending)return;if(CO.listen&&MIC)judge(ac().currentTime);coachRound();stop()},wait*1000)}
+function start(fromBi){const c=ac();if(c.state==='suspended')c.resume();const resuming=P.paused;const rc=$('#results');if(rc&&!rc.hidden){rc.classList.remove('show');rc.hidden=true}flatten();P.offset=Math.min(fromBi||0,P.flat.length-1);
   if(!P.offset&&!P.paused)coachReset();P.paused=false;CO.expected=[];
   P.queue=[];P.step=0;P.next=c.currentTime+.08;P.playing=true;
   P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);draw();playLabels();wakeOn();autoListen(resuming)}
-function halt(){P.playing=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);lastVoices.forEach(g=>{try{g.gain.setTargetAtTime(0,ac().currentTime,.03)}catch(e){}});
+function halt(){P.playing=false;P.ending=false;clearTimeout(P.endTimer);clearInterval(P.timer);cancelAnimationFrame(P.raf);lastVoices.forEach(g=>{try{g.gain.setTargetAtTime(0,ac().currentTime,.03)}catch(e){}});
   document.querySelectorAll('.slot.hit,.chord.on,.mini i.hit').forEach(e=>e.classList.remove('hit','on'))}
 function pause(){if(!P.playing)return;halt();P.paused=true;P.resumeBi=P.lastBi||0;playLabels();idleWake();micPause()}
 function stop(){halt();P.paused=false;P.offset=0;idleWake();micPause();document.querySelectorAll('.bar.cur').forEach(e=>e.classList.remove('cur'));

@@ -58,6 +58,11 @@ window.STRUM_DATA.chapters = [
     "n": 9,
     "name": "Modern pop",
     "blurb": "Recent hits on open chords. Three easy four-chord loops, then Too Sweet with a B7."
+  },
+  {
+    "n": 10,
+    "name": "Party songs",
+    "blurb": "Fun, easy sing-alongs for when you just want to play. Open chords, no capo, two to five chords each."
   }
 ];
 window.STRUM_DATA.steps = {
@@ -1646,6 +1651,379 @@ window.STRUM_DATA.songs = [
       {"name": "Intro", "repeat": 1, "bars": [["Em"], ["G"], ["C"], ["D", "B7"]]},
       {"name": "Verse", "repeat": 2, "vol": 0.85, "bars": [["Em"], ["D"], ["B7"], ["Em"], ["G"], ["C"], ["D"], ["B7"]]},
       {"name": "Chorus", "repeat": 2, "strum": "D-DUDUDU", "vol": 1.15, "fill": "D-D-D-D-", "bars": [["Em"], ["B7"], ["C"], ["G"], ["Em"], ["B7"], ["C"], ["G"]]}
+    ]
+  },
+  {
+    "id": "i-gotta-feeling",
+    "title": "I Gotta Feeling",
+    "artist": "The Black Eyed Peas",
+    "chapter": 10,
+    "level": "easy",
+    "key": "G",
+    "capo": 0,
+    "bpm": [
+      100,
+      128
+    ],
+    "strum": "D-DU-UDU",
+    "skill": "One loop, big energy",
+    "tip": "The whole song is one loop: G, C, Em, C. Em to C is a tiny move, so you can put all your energy into the strum. Keep the verse bouncy and hit the chorus hard.",
+    "sections": [
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D-DU-UDU",
+        "vol": 0.85,
+        "bars": [
+          [
+            "G"
+          ],
+          [
+            "C"
+          ],
+          [
+            "Em"
+          ],
+          [
+            "C"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 2,
+        "strum": "D-DUDUDU",
+        "vol": 1.2,
+        "fill": "D-D-D-D-",
+        "bars": [
+          [
+            "G"
+          ],
+          [
+            "C"
+          ],
+          [
+            "Em"
+          ],
+          [
+            "C"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shake-it-off",
+    "title": "Shake It Off",
+    "artist": "Taylor Swift",
+    "chapter": 10,
+    "level": "easy",
+    "key": "G",
+    "capo": 0,
+    "bpm": [
+      110,
+      160
+    ],
+    "strum": "D-DU-UDU",
+    "skill": "Three chords at party speed",
+    "tip": "Three chords on repeat: Am, C, and two bars of G. The record is fast (160 bpm), so start slow and let Speed up bring you there.",
+    "sections": [
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D-DU-UDU",
+        "vol": 0.9,
+        "bars": [
+          [
+            "Am"
+          ],
+          [
+            "C"
+          ],
+          [
+            "G"
+          ],
+          [
+            "G"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 2,
+        "strum": "D-DUDUDU",
+        "vol": 1.2,
+        "fill": "D-D-D-D-",
+        "bars": [
+          [
+            "Am"
+          ],
+          [
+            "C"
+          ],
+          [
+            "G"
+          ],
+          [
+            "G"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "achy-breaky-heart",
+    "title": "Achy Breaky Heart",
+    "artist": "Billy Ray Cyrus",
+    "chapter": 10,
+    "level": "easy",
+    "key": "A",
+    "capo": 0,
+    "bpm": [
+      100,
+      122
+    ],
+    "strum": "D-DU-UDU",
+    "skill": "Two-chord country",
+    "tip": "Only two chords, A and E. Each change comes after a few bars, so it is a great song to sing along with while you strum.",
+    "sections": [
+      {
+        "name": "Verse",
+        "repeat": 1,
+        "strum": "D-DU-UDU",
+        "vol": 0.9,
+        "bars": [
+          [
+            "A"
+          ],
+          [
+            "A"
+          ],
+          [
+            "A"
+          ],
+          [
+            "E"
+          ],
+          [
+            "E"
+          ],
+          [
+            "E"
+          ],
+          [
+            "E"
+          ],
+          [
+            "A"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 2,
+        "strum": "D-DUDUDU",
+        "vol": 1.15,
+        "fill": "D-D-D---",
+        "bars": [
+          [
+            "A"
+          ],
+          [
+            "A"
+          ],
+          [
+            "A"
+          ],
+          [
+            "E"
+          ],
+          [
+            "E"
+          ],
+          [
+            "E"
+          ],
+          [
+            "E"
+          ],
+          [
+            "A"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rockin-in-the-free-world",
+    "title": "Rockin' in the Free World",
+    "artist": "Neil Young",
+    "chapter": 10,
+    "level": "easy",
+    "key": "Em",
+    "capo": 0,
+    "bpm": [
+      100,
+      124
+    ],
+    "strum": "D-D-DUDU",
+    "skill": "Strum like a rock star",
+    "tip": "The verse is just Em, D, and C. The chorus swaps in G, D, C, Em. Dig in with hard downstrokes; it is meant to be loud.",
+    "sections": [
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D-D-DUDU",
+        "vol": 0.95,
+        "bars": [
+          [
+            "Em"
+          ],
+          [
+            "D"
+          ],
+          [
+            "C"
+          ],
+          [
+            "C"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 2,
+        "strum": "D-DUDUDU",
+        "vol": 1.2,
+        "fill": "D-D-D-D-",
+        "bars": [
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "C"
+          ],
+          [
+            "Em"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "yellow-submarine",
+    "title": "Yellow Submarine",
+    "artist": "The Beatles",
+    "chapter": 10,
+    "level": "easy",
+    "key": "G",
+    "capo": 0,
+    "bpm": [
+      90,
+      111
+    ],
+    "strum": "D-DU-UDU",
+    "skill": "Sing-along changes",
+    "tip": "A song the whole family can sing. The verse moves D, C, G, then Em, Am, C, D. The chorus is just G and D.",
+    "sections": [
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D-DU-UDU",
+        "vol": 0.9,
+        "bars": [
+          [
+            "D",
+            "C"
+          ],
+          [
+            "G"
+          ],
+          [
+            "Em",
+            "Am"
+          ],
+          [
+            "C",
+            "D"
+          ]
+        ]
+      },
+      {
+        "name": "Chorus",
+        "repeat": 2,
+        "strum": "D-DUDUDU",
+        "vol": 1.1,
+        "fill": "D-D-D---",
+        "bars": [
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "D"
+          ],
+          [
+            "G"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "you-are-my-sunshine",
+    "title": "You Are My Sunshine",
+    "artist": "Traditional",
+    "chapter": 10,
+    "level": "easy",
+    "key": "G",
+    "capo": 0,
+    "bpm": [
+      90,
+      120
+    ],
+    "strum": "D-DU-UDU",
+    "skill": "G, C, and D",
+    "tip": "Three chords, and everyone knows the words. A good warm-up and a good song to play for friends and family.",
+    "sections": [
+      {
+        "name": "Verse",
+        "repeat": 2,
+        "strum": "D-DU-UDU",
+        "vol": 1.0,
+        "fill": "D-D-D---",
+        "bars": [
+          [
+            "G"
+          ],
+          [
+            "G"
+          ],
+          [
+            "C"
+          ],
+          [
+            "G"
+          ],
+          [
+            "C"
+          ],
+          [
+            "G"
+          ],
+          [
+            "D"
+          ],
+          [
+            "G"
+          ]
+        ]
+      }
     ]
   }
 ];

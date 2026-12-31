@@ -20,10 +20,11 @@ function bindFilters(rerender){const go=()=>{const y=window.scrollY;rerender();w
   document.querySelectorAll('[data-lvf]').forEach(b=>b.onclick=()=>{lvFilter=b.dataset.lvf;store.set('ss-lvfilter',lvFilter);go()});
   const nc=document.querySelector('[data-nocapo]');if(nc)nc.onclick=()=>{noCapo=!noCapo;store.set('ss-nocapo',noCapo);go()}}
 const badge=s=>`<span class="lvl ${lvOf(s)}">${LV[lvOf(s)]}</span>`;
-function songCard(s,i){const st=statuses[s.id]||'none',R=GM.songs[s.id],m=mastery(s);return `<a class="song" href="#song-${s.id}">
+function songCard(s,i){const st=statuses[s.id]||'none',R=GM.songs[s.id],m=mastery(s);return `<div class="songrow">${prevBtn(s)}<a class="song" href="#song-${s.id}">
    ${art(s,52)}<span class="meta"><span class="t">${s.title} ${badge(s)}</span><span class="muted" style="font-size:.88rem">${s.artist} · ${s.skill}</span>
    <span class="pills">${songChords(s).map(c=>`<span class="pill ${s.barre&&s.barre[c]&&lvlOf(s)==='full'?'barre':''}">${c}</span>`).join('')}${s.capo?`<span class="pill" style="background:var(--hot-soft)">capo ${s.capo}</span>`:''}</span></span>
-   <span class="song-side">${ring(m,42)}${R&&R.stars?starsHtml(R.stars):`<span class="status ${st}">${STATUS[st]}</span>`}</span></a>`}
+   <span class="song-side">${ring(m,42)}${R&&R.stars?starsHtml(R.stars):`<span class="status ${st}">${STATUS[st]}</span>`}</span></a></div>`}
+const prevBtn=s=>`<button class="prev" data-prev="${s.id}" data-title="${s.title.replace(/"/g,'&quot;')}" aria-label="Hear ${s.title.replace(/"/g,'&quot;')}">${IC.play}</button>`;
 let homeQuery='';
 function home(){
   $('#player').hidden=true;
