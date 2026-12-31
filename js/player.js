@@ -7,7 +7,7 @@ function chordAt(bar,slot){return bar.chords[Math.floor(slot/(8/bar.chords.lengt
 function tick(){const c=ac();const dur=60/P.bpm/2;
   while(P.next<c.currentTime+.12){
     const step=P.step,count=step<8,slot=step%8;
-    if(slot%2===0&&$('#optClick').checked)click(P.next,slot===0);
+    if(slot%2===0&&(count||$('#optClick').checked))click(P.next,slot===0);   // the count-in always clicks so you know when to start
     let item={t:P.next,slot,count,step};
     if(!count){const n=Math.floor((step-8)/8)+P.offset,bi=n%P.flat.length,bar=P.flat[bi],ch=chordAt(bar,slot),d=bar.pat[slot];
       if(slot===0&&bi===0&&step>8)coachRound();
@@ -36,14 +36,14 @@ function playLabels(){const on=P.playing,lbl=on?'Pause':P.paused?'Resume':'Play'
   $('#playBtn').innerHTML=on?IC.pause:IC.play;$('#playBtn').setAttribute('aria-label',lbl);
   const pv=$('#pvPlay');if(pv){pv.innerHTML=on?IC.pause:IC.play;pv.setAttribute('aria-label',lbl)}
   const tv=$('#tvPlay');if(tv)tv.innerHTML=on?IC.pause+'Pause':IC.play+(P.paused?'Resume':'Play')}
-function start(fromBi){const c=ac();if(c.state==='suspended')c.resume();flatten();P.offset=Math.min(fromBi||0,P.flat.length-1);
+function start(fromBi){const c=ac();if(c.state==='suspended')c.resume();const resuming=P.paused;flatten();P.offset=Math.min(fromBi||0,P.flat.length-1);
   if(!P.offset&&!P.paused)coachReset();P.paused=false;CO.expected=[];
   P.queue=[];P.step=0;P.next=c.currentTime+.08;P.playing=true;
-  P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);draw();playLabels();wakeOn();autoListen()}
+  P.timer=setInterval(tick,25);tick();cancelAnimationFrame(P.raf);draw();playLabels();wakeOn();autoListen(resuming)}
 function halt(){P.playing=false;clearInterval(P.timer);cancelAnimationFrame(P.raf);lastVoices.forEach(g=>{try{g.gain.setTargetAtTime(0,ac().currentTime,.03)}catch(e){}});
   document.querySelectorAll('.slot.hit,.chord.on,.mini i.hit').forEach(e=>e.classList.remove('hit','on'))}
-function pause(){if(!P.playing)return;halt();P.paused=true;P.resumeBi=P.lastBi||0;playLabels();idleWake()}
-function stop(){halt();P.paused=false;P.offset=0;idleWake();document.querySelectorAll('.bar.cur').forEach(e=>e.classList.remove('cur'));
+function pause(){if(!P.playing)return;halt();P.paused=true;P.resumeBi=P.lastBi||0;playLabels();idleWake();micPause()}
+function stop(){halt();P.paused=false;P.offset=0;idleWake();micPause();document.querySelectorAll('.bar.cur').forEach(e=>e.classList.remove('cur'));
   playLabels();if(P.song)resetNow()}
 function togglePlay(){hearStop();if(P.playing)pause();else if(P.paused)start(P.resumeBi);else start(0)}
 function restart(){hearStop();stop();start(0)}

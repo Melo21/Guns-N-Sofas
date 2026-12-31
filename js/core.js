@@ -42,6 +42,7 @@ const IC={
   check:svgI('M5 12.5l4.5 4.5L19 7'),
   x:svgI('M6 6l12 12M18 6 6 18'),
   expand:svgI('M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'),
+  metro:svgI('M9 3.5h6l3.5 17h-13zM12 15.5l5-9M8 15.5h8'),
   minus:svgI('M5 12h14'),plus:svgI('M12 5v14M5 12h14'),
   star:svgI('M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z',1),
 };
